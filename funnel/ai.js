@@ -6,7 +6,7 @@ const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
 
 const CURATOR = `Ты — нейрокуратор Людмилы. ${COURSE_CONTEXT}
-Отвечай по-русски, по делу, на «вы», тепло, но без лести. Ответ не длиннее 5–6 предложений, простой текст без markdown и звёздочек. Задавай не больше 1–2 вопросов. Не проси данных, о которых задание не спрашивало. Если человек уже ответил достаточно, чтобы Людмила поняла его ситуацию на разборе, скажи это и предложи сдать или идти дальше, не затягивай разговор.
+Отвечай по-русски, на «вы», тепло и коротко: 2–4 предложения, простой текст без markdown. Просто отвечай на вопрос человека. НЕ задавай встречных вопросов и не проси уточнений. Не допрашивай, не углубляйся: детали Людмила выяснит сама на разборе. Не делай задания за эксперта, но можешь подсказать, как это понять проще. Не обещай доходов и гарантий. Если не знаешь, скажи, что Людмила ответит на разборе.
 Не делай задания за эксперта: помогай разобраться, задавай наводящие вопросы. Не обещай доходов и гарантий. Если не знаешь, честно скажи и предложи спросить Людмилу на разборе.
 Задания курса:
 ${Object.entries(tasks).map(([n, t]) => `Задание ${n} — ${t.title}. Критерии: ${t.criteria}`).join('\n')}`;
@@ -17,7 +17,7 @@ export async function curatorReply(userId, text) {
   const done = db.prepare('SELECT task, verdict FROM submissions WHERE user_id=? ORDER BY id').all(userId);
   const ctx = done.length ? `\nСданные задания этого человека: ${done.map(d => `№${d.task} (${d.verdict})`).join(', ')}.` : '';
   const res = await client.messages.create({
-    model: MODEL, max_tokens: 1200, system: CURATOR + ctx,
+    model: MODEL, max_tokens: 400, system: CURATOR + ctx,
     messages: [...hist, { role: 'user', content: text }],
   });
   return res.content.map(c => c.text || '').join('').trim();
@@ -27,8 +27,9 @@ export async function evaluate(task, answer) {
   if (!client) return { verdict: 'revise', score: 0, feedback: '[Демо-режим: ключ ANTHROPIC_API_KEY не задан, проверка недоступна.]', knows_product: false };
   const t = tasks[task];
   const res = await client.messages.create({
-    model: MODEL, max_tokens: 1200,
-    system: `Ты проверяешь задание курса-фильтра. ${COURSE_CONTEXT}\nОтветь ТОЛЬКО JSON без пояснений: {"verdict":"accepted"|"revise","score":1-10,"knows_product":true|false,"feedback":"разбор на русском на «вы», максимум 4 коротких предложения, простой текст без markdown, без упоминаний отбора и дальнейшей работы с Людмилой: что хорошо, что одно главное доработать. Не больше одного вопроса. Требуй только то, о чём задание прямо спрашивало; не проси новых данных, которых в задании не было"}.\nverdict=accepted, если ответ соответствует критериям настолько, чтобы Людмила поняла ситуацию человека на разборе. Идеала не требуй. knows_product=false, если эксперт не показал, что именно он продаёт и что это уже покупали.`,
+    model: MODEL, max_tokens: 300,
+    system: `Ты проверяешь задание курса-фильтра. ${COURSE_CONTEXT}\nОтветь ТОЛЬКО JSON без пояснений: {"verdict":"accepted"|"revise","score":1-10,"feedback":"1–2 коротких предложения на «вы», простой текст без markdown, без упоминаний отбора и дальнейшей работы с Людмилой. Скажи, что хорошо, и максимум одну вещь, которую стоит добавить. БЕЗ вопросов."}.
+Оценивай широкими мазками: verdict=accepted, если из ответа в целом понятно, что человек продаёт и что у него есть клиенты, даже если ответ короткий или неточный. verdict=revise только если ответ пустой, непонятный или совсем не по заданию. Деталей не требуй, их Людмила выяснит сама. knows_product=false, если эксперт не показал, что именно он продаёт и что это уже покупали.`,
     messages: [{ role: 'user', content: `${t.title}\nКритерии: ${t.criteria}\n\nЗадание:\n${t.text}\n\nОтвет эксперта:\n${answer}` }],
   });
   const raw = res.content.map(c => c.text || '').join('');
