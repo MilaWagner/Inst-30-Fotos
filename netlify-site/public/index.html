@@ -32,7 +32,7 @@ const save=()=>localStorage.setItem('st',JSON.stringify(S));
 const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw j.error||'Ошибка';return j};
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const sendForm=d=>fetch('/',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({'form-name':'submissions',...d}).toString()}).catch(()=>{});
-function gate(){app.innerHTML=`<h1>Мини-курс: 4 урока и 3 задания</h1><p class="mut">Пройдите уроки, сдайте задания — куратор даст разбор. Лучшие участники получают приглашение на обучение.</p>
+function gate(){app.innerHTML=`<h1>Мини-курс: 4 урока и 3 задания</h1><p class="mut">Смотрите уроки, выполняйте задания — куратор поможет разобрать вашу ситуацию и подскажет, что доработать.</p>
 <div class="card"><h2>Начать</h2><input id="n" placeholder="Ваше имя"><input id="e" type="email" placeholder="Email"><button id="go">Войти в курс</button><p class="mut" id="err"></p></div>`;
 $('#go').onclick=()=>{const n=$('#n').value.trim(),e=$('#e').value.trim();if(!n||!/^\S+@\S+\.\S+$/.test(e))return $('#err').textContent='Введите имя и корректный email';S.name=n;S.email=e;save();sendForm({name:n,email:e,task:'0',answer:'(регистрация)',verdict:'signup',score:'',feedback:''});start()}}
 async function start(){C=await (await fetch('/api/content')).json();me={lessons:C.lessons,tasks:C.tasks,name:S.name,progress:S.progress,messages:S.messages,tgLinked:true};$('#chatBtn').style.display='block';renderMsgs();render()}
