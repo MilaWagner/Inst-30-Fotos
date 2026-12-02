@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мини-курс: как продавать себя онлайн</title>
+<style>
+:root{--bg:#faf7f5;--ink:#241f24;--mut:#7b7078;--acc:#c0457a;--card:#fff;--line:#eadfe4}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:820px;margin:0 auto;padding:24px 16px 120px}
+h1{font-size:28px;line-height:1.2;margin:8px 0 6px}h2{font-size:22px;margin:0 0 12px}
+.mut{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+button,.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:12px 20px;font:600 15px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}button:disabled{opacity:.5}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;margin:6px 0 10px;background:#fff}
+textarea{min-height:160px;resize:vertical}
+.vid{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nav button{background:#fff;color:var(--ink);border:1px solid var(--line)}.nav button.on{background:var(--ink);color:#fff}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;margin-left:6px}.ok{background:#dff3e4;color:#1d6b36}.rev{background:#fdecd2;color:#8a5a00}
+.task{white-space:pre-wrap}.copy{background:#f5eef1;border:1px dashed var(--acc);border-radius:12px;padding:12px;white-space:pre-wrap;cursor:pointer;font-size:14px}
+.fb{background:#f5eef1;border-radius:12px;padding:14px;margin-top:12px;white-space:pre-wrap}
+#chatBtn{position:fixed;right:18px;bottom:18px;border-radius:99px;padding:14px 20px;box-shadow:0 6px 20px #0003}
+#chat{position:fixed;right:18px;bottom:78px;width:min(380px,calc(100vw - 36px));height:min(520px,70vh);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 40px #0003;display:none;flex-direction:column}
+#chat.open{display:flex}#msgs{flex:1;overflow:auto;padding:14px}.m{margin:8px 0;padding:10px 12px;border-radius:12px;white-space:pre-wrap;max-width:90%}
+.m.user{background:var(--acc);color:#fff;margin-left:auto}.m.assistant{background:#f1ecee}
+#chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#chat input{margin:0}
+</style></head><body><div class="wrap" id="app"></div>
+<button id="chatBtn" style="display:none">Спросить куратора</button>
+<div id="chat"><div id="msgs"></div><form id="cf"><input id="ci" placeholder="Ваш вопрос..." autocomplete="off"><button>→</button></form></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');let me,cur=1;
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json().catch(()=>({}));if(r.status===401)throw'auth';if(!r.ok)throw j.error||'Ошибка';return j};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function gate(){app.innerHTML=`<h1>Мини-курс: 4 урока и 3 задания</h1><p class="mut">Пройдите уроки, сдайте задания — куратор даст разбор. Лучшие участники получают приглашение на обучение.</p>
+<div class="card"><h2>Начать</h2><input id="n" placeholder="Ваше имя"><input id="e" type="email" placeholder="Email"><button id="go">Войти в курс</button><p class="mut" id="err"></p></div>`;
+$('#go').onclick=async()=>{try{await api('/api/register',{name:$('#n').value,email:$('#e').value});load()}catch(e){$('#err').textContent=e}}}
+async function load(){try{me=await api('/api/me')}catch{return gate()}$('#chatBtn').style.display='block';renderMsgs();render()}
+function tag(n){const p=me.progress[n];return p?`<span class="tag ${p.verdict==='accepted'?'ok':'rev'}">${p.verdict==='accepted'?'принято':'доработать'}</span>`:''}
+function render(){const L=me.lessons.find(l=>l.n===cur),T=L.task&&me.tasks[L.task];
+const done=Object.values(me.progress).filter(p=>p.verdict==='accepted').length;
+app.innerHTML=`<h1>Привет, ${esc(me.name)}!</h1><p class="mut">Принято заданий: ${done} из 3</p>
+${me.tgLinked?'':me.tgLink?`<div class="card">Подключите Telegram-бот: там напоминания и куратор в чате. <a class="btn" target="_blank" href="${me.tgLink}">Подключить Telegram</a></div>`:''}
+<div class="nav">${me.lessons.map(l=>`<button class="${l.n===cur?'on':''}" data-n="${l.n}">${l.title}${l.task?tag(l.task):''}</button>`).join('')}</div>
+<div class="card"><h2>${L.title}</h2><div class="vid"><iframe src="https://www.youtube.com/embed/${L.youtube}" allowfullscreen></iframe></div></div>
+${T?`<div class="card"><h2>${T.title}</h2><div class="task">${esc(T.text)}</div>
+<p class="mut" style="margin-bottom:4px">Шаблон — нажмите, чтобы скопировать:</p><div class="copy" id="cp">${esc(T.copy)}</div>
+<textarea id="ans" placeholder="Вставьте шаблон и заполните его здесь"></textarea><button id="sub">Сдать задание</button> <span class="mut" id="st"></span><div id="fb"></div></div>`:''}`;
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{cur=+b.dataset.n;render()});
+if(T){const p=me.progress[L.task];if(p)showFb(p);
+$('#cp').onclick=()=>{navigator.clipboard.writeText(T.copy);$('#st').textContent='Скопировано'};
+$('#sub').onclick=async()=>{$('#sub').disabled=true;$('#st').textContent='Куратор проверяет...';try{const r=await api('/api/task/'+L.task,{answer:$('#ans').value});me.progress[L.task]=r;$('#st').textContent='';showFb(r);render2()}catch(e){$('#st').textContent=e}$('#sub').disabled=false}}}
+function render2(){document.querySelectorAll('.nav button')[cur-1].innerHTML=me.lessons[cur-1].title+tag(me.lessons[cur-1].task)}
+function showFb(r){$('#fb').innerHTML=`<div class="fb"><b>${r.verdict==='accepted'?'Принято':'Нужна доработка'} · ${r.score}/10</b>\n\n${esc(r.feedback)}</div>`}
+function renderMsgs(){$('#msgs').innerHTML=me.messages.length?'':'<div class="m assistant">Здравствуйте! Я куратор курса. Спрашивайте о уроках и заданиях.</div>';me.messages.forEach(addMsg)}
+function addMsg(m){const d=document.createElement('div');d.className='m '+m.role;d.textContent=m.content;$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d}
+$('#chatBtn').onclick=()=>$('#chat').classList.toggle('open');
+$('#cf').onsubmit=async e=>{e.preventDefault();const t=$('#ci').value.trim();if(!t)return;$('#ci').value='';const u={role:'user',content:t};me.messages.push(u);addMsg(u);const w=addMsg({role:'assistant',content:'...'});
+try{const r=await api('/api/chat',{message:t});w.textContent=r.reply;me.messages.push({role:'assistant',content:r.reply})}catch(e){w.textContent='Ошибка: '+e}}
+load();
+</script></body></html>

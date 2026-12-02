@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Админка</title>
+<style>body{font:15px system-ui;max-width:1000px;margin:20px auto;padding:0 16px}.u{border:1px solid #ddd;border-radius:12px;padding:14px;margin:12px 0}
+.s{background:#f6f6f6;border-radius:8px;padding:10px;margin:8px 0;white-space:pre-wrap}.ok{color:#1d6b36}.rev{color:#8a5a00}button{margin-right:6px}details{margin-top:6px}</style></head><body>
+<h1>Участники</h1><div id="l"></div><script>
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function load(){const us=await (await fetch('/api/admin/users')).json();
+l.innerHTML=us.map(u=>{const acc=new Set(u.submissions.filter(s=>s.verdict==='accepted').map(s=>s.task)).size;
+return `<div class="u"><b>${esc(u.name)}</b> · ${esc(u.email)} · TG: ${u.tg?'да':'нет'} · принято ${acc}/3 · решение: <b>${u.decision}</b><br>
+<button onclick="d(${u.id},'accepted')">Беру</button><button onclick="d(${u.id},'declined')">Отказ</button><button onclick="d(${u.id},'pending')">Сброс</button>
+<details><summary>Ответы (${u.submissions.length})</summary>${u.submissions.map(s=>`<div class="s"><b>Задание ${s.task}</b> <span class="${s.verdict==='accepted'?'ok':'rev'}">${s.verdict} ${s.score}/10</span>\n${esc(s.answer)}\n\n<i>${esc(s.feedback)}</i></div>`).join('')}</details></div>`}).join('')||'Пока никого'}
+async function d(id,decision){await fetch('/api/admin/decision',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,decision})});load()}
+load()</script></body></html>
