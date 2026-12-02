@@ -1,0 +1,35 @@
+import { tasks, COURSE_CONTEXT } from '../../funnel/content.js';
+const MODEL = () => Netlify.env.get('CLAUDE_MODEL') || 'claude-sonnet-5-5';
+export const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
+
+async function claude(system, messages, max_tokens) {
+  const key = Netlify.env.get('ANTHROPIC_API_KEY');
+  if (!key) return '[Демо-режим: в Netlify не задан ANTHROPIC_API_KEY]';
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MODEL(), max_tokens, system, messages }),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || 'AI error');
+  return j.content.map(c => c.text || '').join('').trim();
+}
+
+export const CURATOR = `Ты — нейрокуратор Людмилы. ${COURSE_CONTEXT}
+Отвечай по-русски, глубоко и по делу, на «вы», тепло, но без лести. Давай конкретные вопросы и примеры из ниши человека.
+Не делай задания за эксперта: помогай разобраться, задавай наводящие вопросы. Не обещай доходов и гарантий. Если не знаешь, честно скажи и предложи спросить Людмилу на разборе.
+Задания курса:
+${Object.entries(tasks).map(([n, t]) => `Задание ${n} — ${t.title}. Критерии: ${t.criteria}`).join('\n')}`;
+
+export const curator = (history, text) => claude(CURATOR,
+  [...history.slice(-16).map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: String(m.content).slice(0, 3000) })), { role: 'user', content: text }], 900);
+
+export async function evaluate(n, answer) {
+  const t = tasks[n];
+  const raw = await claude(`Ты проверяешь задание курса-фильтра. ${COURSE_CONTEXT}\nОтветь ТОЛЬКО JSON без пояснений: {"verdict":"accepted"|"revise","score":1-10,"feedback":"разбор на русском на «вы», 4–7 предложений: что хорошо, что конкретно доработать, 1–2 наводящих вопроса"}.\nverdict=accepted, только если ответ соответствует критериям. Не будь мягче, чем критерии.`,
+    [{ role: 'user', content: `${t.title}\nКритерии: ${t.criteria}\n\nЗадание:\n${t.text}\n\nОтвет эксперта:\n${answer}` }], 800);
+  try {
+    const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+    return { verdict: j.verdict === 'accepted' ? 'accepted' : 'revise', score: +j.score || 0, feedback: String(j.feedback || '') };
+  } catch { return { verdict: 'revise', score: 0, feedback: raw.slice(0, 1500) }; }
+}
