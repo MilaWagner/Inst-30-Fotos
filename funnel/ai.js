@@ -27,14 +27,15 @@ export async function evaluate(task, answer) {
   if (!client) return { verdict: 'revise', score: 0, feedback: '[Демо-режим: ключ ANTHROPIC_API_KEY не задан, проверка недоступна.]', knows_product: false };
   const t = tasks[task];
   const res = await client.messages.create({
-    model: MODEL, max_tokens: 300,
-    system: `Ты проверяешь задание курса-фильтра. ${COURSE_CONTEXT}\nОтветь ТОЛЬКО JSON без пояснений: {"verdict":"accepted"|"revise","score":1-10,"feedback":"1–2 коротких предложения на «вы», простой текст без markdown, без упоминаний отбора и дальнейшей работы с Людмилой. Скажи, что хорошо, и максимум одну вещь, которую стоит добавить. БЕЗ вопросов."}.
+    model: MODEL, max_tokens: 700,
+    system: `Ты проверяешь задание курса-фильтра. ${COURSE_CONTEXT}\nОтветь ТОЛЬКО JSON без пояснений: {"verdict":"accepted"|"revise","score":1-10,"feedback":"одно короткое предложение на «вы», простой текст без markdown, без упоминаний отбора и дальнейшей работы с Людмилой, БЕЗ вопросов. Если verdict=accepted: просто подтверди, что всё понятно, и ничего не проси добавить. Если verdict=revise: назови одну конкретную вещь, которой не хватает."}.
 Оценивай широкими мазками: verdict=accepted, если из ответа в целом понятно, что человек продаёт и что у него есть клиенты, даже если ответ короткий или неточный. verdict=revise только если ответ пустой, непонятный или совсем не по заданию. Деталей не требуй, их Людмила выяснит сама. knows_product=false, если эксперт не показал, что именно он продаёт и что это уже покупали.`,
     messages: [{ role: 'user', content: `${t.title}\nКритерии: ${t.criteria}\n\nЗадание:\n${t.text}\n\nОтвет эксперта:\n${answer}` }],
   });
   const raw = res.content.map(c => c.text || '').join('');
-  try {
-    const j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
-    return { verdict: j.verdict === 'accepted' ? 'accepted' : 'revise', score: +j.score || 0, feedback: String(j.feedback || ''), knows_product: !!j.knows_product };
-  } catch { return { verdict: 'revise', score: 0, feedback: raw.slice(0, 1500), knows_product: false }; }
+  const grab = re => (raw.match(re) || [])[1];
+  let j = null;
+  try { j = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1)); } catch {}
+  if (!j) j = { verdict: grab(/"verdict"\s*:\s*"(\w+)"/), score: grab(/"score"\s*:\s*(\d+)/), feedback: (grab(/"feedback"\s*:\s*"([\s\S]*?)(?:"\s*}|$)/) || '').replace(/\\n/g, ' ') };
+  return { verdict: j.verdict === 'accepted' ? 'accepted' : 'revise', score: +j.score || 0, feedback: String(j.feedback || '').replace(/\*\*/g, ''), knows_product: !!j.knows_product };
 }
