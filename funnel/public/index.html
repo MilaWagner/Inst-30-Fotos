@@ -48,7 +48,7 @@ if(T){const p=me.progress[L.task];if(p)showFb(p);mic($('#mic1'),$('#ans'));
 $('#cp').onclick=()=>{navigator.clipboard.writeText(T.copy);$('#st').textContent='Скопировано'};
 $('#sub').onclick=async()=>{$('#sub').disabled=true;$('#st').textContent='Куратор проверяет...';try{const r=await api('/api/task/'+L.task,{answer:$('#ans').value});me.progress[L.task]=r;$('#st').textContent='';showFb(r);render2()}catch(e){$('#st').textContent=e}$('#sub').disabled=false}}}
 function render2(){document.querySelectorAll('.nav button')[cur-1].innerHTML=me.lessons[cur-1].title+tag(me.lessons[cur-1].task)}
-function showFb(r){$('#fb').innerHTML=`<div class="fb"><b>${r.verdict==='accepted'?'Принято':'Нужна доработка'} · ${r.score}/10</b>\n\n${esc(r.feedback)}</div>`}
+function showFb(r){const nx=me.lessons.find(l=>l.n===cur+1);$('#fb').innerHTML=`<div class="fb"><b>${r.verdict==='accepted'?'Принято':'Нужна доработка'} · ${r.score}/10</b>\n\n${esc(r.feedback)}</div>`+(r.verdict==='accepted'&&nx?`<p><button id="nx">Дальше: ${nx.title} →</button></p>`:'');const b=$('#nx');if(b)b.onclick=()=>{cur=nx.n;render();scrollTo(0,0)}}
 function renderMsgs(){$('#msgs').innerHTML=me.messages.length?'':'<div class="m assistant">Здравствуйте! Я куратор курса. Спрашивайте о уроках и заданиях.</div>';me.messages.forEach(addMsg)}
 function addMsg(m){const d=document.createElement('div');d.className='m '+m.role;d.textContent=String(m.content).replace(/\*\*/g,'');$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d}
 $('#chatBtn').onclick=()=>$('#chat').classList.toggle('open');mic($('#mic2'),$('#ci'));
