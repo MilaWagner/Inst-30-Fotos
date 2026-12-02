@@ -10,7 +10,7 @@ if (fs.existsSync('.env')) for (const l of fs.readFileSync('.env', 'utf8').split
 const { db } = await import('./db.js');
 const { chat, submit, progress, touch } = await import('./core.js');
 const { startBot } = await import('./bot.js');
-const { lessons, tasks } = await import('./content.js');
+const { lessons, tasks, BOOKING_URL } = await import('./content.js');
 
 const app = express();
 app.use(express.json({ limit: '200kb' }));
@@ -43,7 +43,7 @@ app.get('/api/me', auth, (req, res) => {
   res.json({
     name: u.name, tgLinked: !!u.tg_chat_id,
     tgLink: bot ? `https://t.me/${bot}?start=${u.tg_code}` : null,
-    lessons, tasks, progress: progress(u.id),
+    booking: BOOKING_URL, lessons, tasks, progress: progress(u.id),
     messages: db.prepare('SELECT role, content FROM messages WHERE user_id=? ORDER BY id').all(u.id),
   });
 });

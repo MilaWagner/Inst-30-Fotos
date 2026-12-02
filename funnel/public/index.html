@@ -42,7 +42,7 @@ ${me.tgLinked?'':me.tgLink?`<div class="card">Подключите Telegram-бо
 <div class="card"><h2>${L.title}</h2><div class="vid"><iframe src="https://www.youtube.com/embed/${L.youtube}" allowfullscreen></iframe></div></div>
 ${T?`<div class="card"><h2>${T.title}</h2><div class="task">${esc(T.text)}</div>
 <p class="mut" style="margin-bottom:4px">Шаблон — нажмите, чтобы скопировать:</p><div class="copy" id="cp">${esc(T.copy)}</div>
-<textarea id="ans" placeholder="Вставьте шаблон и заполните его здесь"></textarea><button id="sub">Сдать задание</button> <button type="button" class="mic" id="mic1">🎤 Диктовать</button> <span class="mut" id="st"></span><div id="fb"></div></div>`:''}`;
+<textarea id="ans" placeholder="Вставьте шаблон и заполните его здесь"></textarea><button id="sub">Сдать задание</button> <button type="button" class="mic" id="mic1">🎤 Диктовать</button> <span class="mut" id="st"></span><div id="fb"></div></div>`:''}${!T&&me.booking?`<div class="card"><h2>Запись на личный разбор</h2><p class="mut">Выберите удобное время для созвона с Людмилой.</p><a class="btn" target="_blank" href="${me.booking}">Записаться на созвон</a></div>`:''}`;
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{cur=+b.dataset.n;render()});
 if(T){const p=me.progress[L.task];if(p)showFb(p);mic($('#mic1'),$('#ans'));
 $('#cp').onclick=()=>{navigator.clipboard.writeText(T.copy);$('#st').textContent='Скопировано'};

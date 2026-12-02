@@ -36,7 +36,7 @@ const sendForm=d=>fetch('/',{method:'POST',headers:{'content-type':'application/
 function gate(){app.innerHTML=`<h1>Мини-курс: 4 урока и 3 задания</h1><p class="mut">Смотрите уроки, выполняйте задания — куратор поможет разобрать вашу ситуацию и подскажет, что доработать.</p>
 <div class="card"><h2>Начать</h2><input id="n" placeholder="Ваше имя"><input id="e" type="email" placeholder="Email"><button id="go">Войти в курс</button><p class="mut" id="err"></p></div>`;
 $('#go').onclick=()=>{const n=$('#n').value.trim(),e=$('#e').value.trim();if(!n||!/^\S+@\S+\.\S+$/.test(e))return $('#err').textContent='Введите имя и корректный email';S.name=n;S.email=e;save();sendForm({name:n,email:e,task:'0',answer:'(регистрация)',verdict:'signup',score:'',feedback:''});start()}}
-async function start(){C=await (await fetch('/api/content')).json();me={lessons:C.lessons,tasks:C.tasks,name:S.name,progress:S.progress,messages:S.messages,tgLinked:true};$('#chatBtn').style.display='block';renderMsgs();render()}
+async function start(){C=await (await fetch('/api/content')).json();me={booking:C.booking,lessons:C.lessons,tasks:C.tasks,name:S.name,progress:S.progress,messages:S.messages,tgLinked:true};$('#chatBtn').style.display='block';renderMsgs();render()}
 function tag(n){const p=me.progress[n];return p?`<span class="tag ${p.verdict==='accepted'?'ok':'rev'}">${p.verdict==='accepted'?'принято':'доработать'}</span>`:''}
 function render(){const L=me.lessons.find(l=>l.n===cur),T=L.task&&me.tasks[L.task];
 const done=Object.values(me.progress).filter(p=>p.verdict==='accepted').length;
@@ -45,7 +45,7 @@ app.innerHTML=`<h1>Привет, ${esc(me.name)}!</h1><p class="mut">Приня�
 <div class="card"><h2>${L.title}</h2><div class="vid"><iframe src="https://www.youtube.com/embed/${L.youtube}" allowfullscreen></iframe></div></div>
 ${T?`<div class="card"><h2>${T.title}</h2><div class="task">${esc(T.text)}</div>
 <p class="mut" style="margin-bottom:4px">Шаблон — нажмите, чтобы скопировать:</p><div class="copy" id="cp">${esc(T.copy)}</div>
-<textarea id="ans" placeholder="Вставьте шаблон и заполните его здесь"></textarea><button id="sub">Сдать задание</button> <button type="button" class="mic" id="mic1">🎤 Диктовать</button> <span class="mut" id="st"></span><div id="fb"></div></div>`:''}`;
+<textarea id="ans" placeholder="Вставьте шаблон и заполните его здесь"></textarea><button id="sub">Сдать задание</button> <button type="button" class="mic" id="mic1">🎤 Диктовать</button> <span class="mut" id="st"></span><div id="fb"></div></div>`:''}${!T&&me.booking?`<div class="card"><h2>Запись на личный разбор</h2><p class="mut">Выберите удобное время для созвона с Людмилой.</p><a class="btn" target="_blank" href="${me.booking}">Записаться на созвон</a></div>`:''}`;
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{cur=+b.dataset.n;render()});
 if(T){const p=me.progress[L.task];if(p)showFb(p);mic($('#mic1'),$('#ans'));
 $('#cp').onclick=()=>{navigator.clipboard.writeText(T.copy);$('#st').textContent='Скопировано'};
