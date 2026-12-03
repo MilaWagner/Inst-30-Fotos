@@ -45,9 +45,9 @@ const ColdHero: React.FC<{ emotion?: Emotion; x: number; y: number; scale: numbe
         return (
           <circle
             key={i}
-            cx={200 + (i - 1) * 16 + t * 20}
-            cy={236 - t * 90}
-            r={16 + t * 34}
+            cx={270 + t * 70}
+            cy={232 - t * 70}
+            r={12 + t * 28}
             fill="#e8f4ff"
             opacity={(1 - t) * 0.7}
           />
@@ -183,11 +183,11 @@ export const H2: React.FC<{ dur: number }> = ({ dur }) => {
           <circle cx={30} cy={40} r={78} fill="#f1c196" stroke={INK} strokeWidth={6} />
         </g>
         <g opacity={grow}>
-          <text x={540} y={420} textAnchor="middle" fontFamily={FONT} fontSize={150} fill="#a8dcff" stroke={INK} strokeWidth={8}>
+          <text x={540} y={560} textAnchor="middle" fontFamily={FONT} fontSize={140} fill="#a8dcff" stroke={INK} strokeWidth={8}>
             ХОЛОДНАЯ
           </text>
         </g>
-        <g transform={`translate(880 520) scale(${grow * 1.4}) rotate(${f * 2})`}>
+        <g transform={`translate(880 700) scale(${grow * 1.2}) rotate(${f * 2})`}>
           {[0, 60, 120].map((a) => (
             <line key={a} x1={0} y1={-60} x2={0} y2={60} stroke="#bfe8ff" strokeWidth={10} strokeLinecap="round" transform={`rotate(${a})`} />
           ))}
@@ -409,9 +409,6 @@ export const H12: React.FC<{ dur: number }> = ({ dur }) => {
             !
           </text>
         </g>
-        <text x={540} y={1280} textAnchor="middle" fontFamily={FONT} fontSize={130} fill="#fff" stroke={INK} strokeWidth={8}>
-          ЭТО ОПАСНО
-        </text>
       </Svg>
     </Cam>
   );
@@ -481,9 +478,9 @@ export const H17: React.FC<{ dur: number }> = ({ dur }) => {
         <rect width={W} height={H} fill="#1f2c40" />
         <rect y={1300} width={W} height={620} fill="#3d3328" />
         <Radiator x={110} y={760} s={1.6} />
-        <g transform={`translate(790 520) scale(${pop})`}>
+        <g transform={`translate(790 700) scale(${pop})`}>
           <path d="M 0 0 q -120 -20 -110 -110 q 10 -90 120 -90 q 120 0 120 90 q 0 80 -90 100 l -10 50 z" fill="#fff" stroke={INK} strokeWidth={7} />
-          <text x={10} y={-65} textAnchor="middle" fontFamily={FONT} fontSize={110} fill="#d63a2b">
+          <text x={10} y={-80} textAnchor="middle" fontFamily={FONT} fontSize={72} fill="#d63a2b">
             7 дней
           </text>
         </g>
