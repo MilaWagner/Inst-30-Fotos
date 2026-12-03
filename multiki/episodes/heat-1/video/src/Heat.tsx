@@ -261,7 +261,7 @@ export const H6: React.FC<{ dur: number }> = ({ dur }) => {
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
           <line key={i} x1={680} y1={380 + i * 110} x2={760} y2={380 + i * 110} stroke="#eef3f8" strokeWidth={8} />
         ))}
-        <text x={800} y={700} fontFamily={FONT} fontSize={170} fill="#8fd4ff" stroke={INK} strokeWidth={7}>
+        <text x={700} y={700} fontFamily={FONT} fontSize={130} fill="#8fd4ff" stroke={INK} strokeWidth={6}>
           +{val}°
         </text>
         <text x={540} y={230} textAnchor="middle" fontFamily={FONT} fontSize={60} fill="#cfe6ff" letterSpacing={5}>
