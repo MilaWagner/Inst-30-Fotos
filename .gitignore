@@ -4,3 +4,4 @@ multiki/references/*.mov
 node_modules/
 multiki/episodes/*/out/
 multiki/library/
+node_modules
