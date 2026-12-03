@@ -232,7 +232,7 @@ export const L7: React.FC<P> = ({ dur }) => {
           const t = ((f + i * 10) % 30) / 30;
           return <circle key={i} cx={540} cy={660} r={240 + t * 220} fill="none" stroke="#7cf2c8" strokeWidth={8} opacity={(1 - t) * 0.7} />;
         })}
-        <g transform={`translate(560 1340) scale(${pop})`}>
+        <g transform={`translate(560 1180) scale(${pop})`}>
           <path d="M -300 -120 Q -300 -220 -190 -220 L 190 -220 Q 300 -220 300 -120 Q 300 -20 190 -20 L 40 -20 L -20 60 L -30 -20 L -190 -20 Q -300 -20 -300 -120 Z" fill="#fff" stroke={INK} strokeWidth={7} />
           <text x={0} y={-100} textAnchor="middle" fontFamily={FONT} fontSize={68} fill="#1b2a44">
             «Слушаю вас»
