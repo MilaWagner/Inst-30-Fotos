@@ -13,6 +13,32 @@
   "avg_shot_s": 2.39
  },
  {
+  "file": "ref10.mp4",
+  "duration_s": 42.1,
+  "resolution": "576x1024",
+  "brightness_pct": 33.4,
+  "contrast_pct": 31.5,
+  "saturation": 20.4,
+  "blur": 6.02,
+  "motion": 5.47,
+  "static_pct": 37.1,
+  "cuts": 11,
+  "avg_shot_s": 3.51
+ },
+ {
+  "file": "ref11.mp4",
+  "duration_s": 163.9,
+  "resolution": "576x1024",
+  "brightness_pct": 27.6,
+  "contrast_pct": 32.0,
+  "saturation": 9.0,
+  "blur": 5.29,
+  "motion": 2.02,
+  "static_pct": 72.4,
+  "cuts": 38,
+  "avg_shot_s": 4.2
+ },
+ {
   "file": "ref2.mp4",
   "duration_s": 106.1,
   "resolution": "576x1024",
@@ -63,5 +89,57 @@
   "static_pct": 6.5,
   "cuts": 32,
   "avg_shot_s": 2.18
+ },
+ {
+  "file": "ref6.mp4",
+  "duration_s": 62.0,
+  "resolution": "576x1024",
+  "brightness_pct": 48.7,
+  "contrast_pct": 55.2,
+  "saturation": 11.2,
+  "blur": 4.94,
+  "motion": 18.97,
+  "static_pct": 5.2,
+  "cuts": 24,
+  "avg_shot_s": 2.48
+ },
+ {
+  "file": "ref7.mov",
+  "duration_s": 65.5,
+  "resolution": "576x1012",
+  "brightness_pct": 54.8,
+  "contrast_pct": 61.1,
+  "saturation": 26.9,
+  "blur": 5.3,
+  "motion": 12.76,
+  "static_pct": 5.5,
+  "cuts": 14,
+  "avg_shot_s": 4.37
+ },
+ {
+  "file": "ref8.mp4",
+  "duration_s": 128.2,
+  "resolution": "576x1024",
+  "brightness_pct": 32.9,
+  "contrast_pct": 22.9,
+  "saturation": 10.3,
+  "blur": 4.89,
+  "motion": 2.94,
+  "static_pct": 55.3,
+  "cuts": 32,
+  "avg_shot_s": 3.88
+ },
+ {
+  "file": "ref9.mp4",
+  "duration_s": 165.8,
+  "resolution": "576x1024",
+  "brightness_pct": 24.4,
+  "contrast_pct": 39.7,
+  "saturation": 4.7,
+  "blur": 5.05,
+  "motion": 1.88,
+  "static_pct": 71.2,
+  "cuts": 31,
+  "avg_shot_s": 5.18
  }
 ]
