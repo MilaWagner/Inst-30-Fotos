@@ -106,13 +106,14 @@ export const Hero: React.FC<{
   body?: boolean;
   tint?: string;
   flip?: boolean;
-}> = ({ emotion = "calm", action = "idle", look = GENA, x = 0, y = 0, scale = 1, body = true, tint, flip }) => {
+  speak?: boolean;
+}> = ({ emotion = "calm", action = "idle", look = GENA, x = 0, y = 0, scale = 1, body = true, tint, flip, speak = false }) => {
   const f = useCurrentFrame();
   const start = React.useContext(SceneStart);
   const id = useId().replace(/:/g, "");
   const P = pose(action, f);
-  const talking = talkingNow((start + f) / 30);
-  const mouthOpen = talking ? 0.35 + Math.abs(Math.sin(f * 0.9)) * 0.65 : 0;
+  const talking = speak && talkingNow((start + f) / 30);
+  const mouthOpen = talking ? 0.2 + Math.abs(Math.sin(f * 0.7)) * 0.35 : 0;
   const blink = f % 92 > 87;
   const eyeOpen = blink ? 0.08 : 1;
   const big = emotion === "scared" || emotion === "shock";
@@ -133,7 +134,7 @@ export const Hero: React.FC<{
   const mouth = () => {
     const o = mouthOpen;
     if (o > 0.05) return <ellipse cx={200} cy={222} rx={22 + o * 6} ry={5 + o * 22} fill="#5b1d2b" stroke={INK} strokeWidth={4} />;
-    if (emotion === "shock") return <ellipse cx={200} cy={226} rx={22} ry={30} fill="#5b1d2b" stroke={INK} strokeWidth={4} />;
+    if (emotion === "shock") return <ellipse cx={200} cy={226} rx={12} ry={14} fill="#5b1d2b" stroke={INK} strokeWidth={4} />;
     if (emotion === "scared") return <path d="M 172 226 Q 200 208 228 226" fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />;
     if (emotion === "determined") return <path d="M 172 220 L 228 218" stroke={INK} strokeWidth={6} strokeLinecap="round" />;
     if (emotion === "relieved") return <path d="M 164 208 Q 200 246 236 208" fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" />;
