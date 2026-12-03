@@ -1,0 +1,272 @@
+# -*- coding: utf-8 -*-
+import sys, math, subprocess, wave, re, os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(__file__))
+from script import S, USERS
+
+W, H, FPS = 1920, 1080, 24
+OUT_DIR = "/home/user/Inst-30-Fotos/weltkrieg-chat"
+TMP = os.path.dirname(__file__)
+LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else len(S)   # für Testläufe
+FD = "/usr/share/fonts/opentype/inter/Inter-%s.otf"
+f_name = ImageFont.truetype(FD % "SemiBold", 30)
+f_text = ImageFont.truetype(FD % "Regular", 37)
+f_card = ImageFont.truetype(FD % "Medium", 33)
+f_div = ImageFont.truetype(FD % "SemiBold", 27)
+f_head = ImageFont.truetype(FD % "Bold", 34)
+f_ph = ImageFont.truetype(FD % "Regular", 32)
+f_ini = ImageFont.truetype(FD % "Bold", 27)
+f_type = ImageFont.truetype(FD % "Medium", 27)
+f_big = ImageFont.truetype(FD % "Bold", 92)
+f_sub = ImageFont.truetype(FD % "Regular", 38)
+
+BG = (49, 51, 56); BG2 = (43, 45, 49); BG3 = (30, 31, 34); TXT = (219, 222, 225); MUTED = (148, 155, 164)
+CHAT_TOP, CHAT_BOT = 100, H - 150
+CHAT_H = CHAT_BOT - CHAT_TOP
+LEFT = 210; TEXT_X = 320; TEXT_W = 1380
+
+def wrap(text, font, width):
+    words = text.replace("@Deutsches Reich", "@Deutsches Reich").split(" ")
+    lines, cur = [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if font.getlength(t) <= width: cur = t
+        else:
+            lines.append(cur); cur = w
+    if cur: lines.append(cur)
+    return lines
+
+def draw_words(d, x, y, line, font, color, mention=(88, 101, 242)):
+    for i, w in enumerate(line.split(" ")):
+        col = (150, 170, 255) if w.startswith("@") else color
+        wt = w.replace(" ", " ")
+        d.text((x, y), wt, font=font, fill=col)
+        x += font.getlength(wt + " ")
+
+SERIOUS_KEYS = ("Wannsee", "sechs Millionen", "nichts zu scherzen", "mindestens 70 Millionen")
+
+def build_item(kind, who, text):
+    """liefert (RGBA-Layer, Höhe)"""
+    if kind == "m":
+        lines = wrap(text, f_text, TEXT_W)
+        h = 46 + len(lines) * 50 + 20
+        im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        nm, col, ini = USERS[who]
+        d.ellipse((LEFT, 4, LEFT + 80, 84), fill=tuple(int(c * .55) for c in col))
+        tw = f_ini.getlength(ini); d.text((LEFT + 40 - tw / 2, 28), ini, font=f_ini, fill=(255, 255, 255))
+        d.text((TEXT_X, 2), nm, font=f_name, fill=col)
+        for i, ln in enumerate(lines):
+            draw_words(d, TEXT_X, 46 + i * 50, ln, f_text, TXT)
+        return im, max(h, 96)
+    if kind == "s":
+        lines = wrap(text, f_card, 1260)
+        h = 44 + len(lines) * 46 + 20
+        serious = any(k in text for k in SERIOUS_KEYS)
+        im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        bar = (235, 235, 235) if serious else (240, 178, 50)
+        d.rounded_rectangle((TEXT_X, 0, TEXT_X + 1380, h - 12), 14, fill=(37, 39, 44))
+        d.rounded_rectangle((TEXT_X, 0, TEXT_X + 10, h - 12), 5, fill=bar)
+        d.text((TEXT_X + 38, 14), "FAKT" if not serious else "ERINNERUNG", font=f_div, fill=bar)
+        for i, ln in enumerate(lines):
+            d.text((TEXT_X + 38, 52 + i * 46), ln, font=f_card, fill=(230, 232, 235))
+        return im, h
+    if kind == "d":
+        h = 78
+        im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        tw = f_div.getlength(text)
+        cx = TEXT_X + 690
+        d.line((LEFT, 38, cx - tw / 2 - 28, 38), fill=(78, 80, 88), width=2)
+        d.line((cx + tw / 2 + 28, 38, LEFT + 1490, 38), fill=(78, 80, 88), width=2)
+        d.text((cx - tw / 2, 20), text, font=f_div, fill=MUTED)
+        return im, h
+    return None, 0
+
+# ---------- Zeitplan ----------
+items = []   # dict: kind, who, text, layer, h, y_top, appear, typing_start
+t = 3.2      # Titelkarte
+y = 28
+for kind, who, text in S[:LIMIT]:
+    if kind == "q":
+        items.append(dict(kind="q", appear=t, quiet_until=t + 6.5))
+        t += 6.5 + 0.4
+        continue
+    layer, h = build_item(kind, who, text)
+    n = len(text)
+    it = dict(kind=kind, who=who, text=text, layer=layer, h=h, y=y)
+    if kind == "m":
+        ty = 0.7 + min(1.1, 0.02 * n); it["typing_start"] = t; t += ty
+        it["appear"] = t; t += max(1.6, 0.05 * n + 0.9)
+    elif kind == "d":
+        it["appear"] = t; t += 2.0
+    else:
+        it["appear"] = t; t += 1.3 + 0.055 * n
+    y += h + 22
+    it["bottom"] = y
+    items.append(it)
+END = t + 4.0
+TOTAL = END
+print("Länge: %.1f s (%.1f min), Einträge: %d" % (TOTAL, TOTAL / 60, len(items)), flush=True)
+
+def ease(x): x = min(1, max(0, x)); return 1 - (1 - x) ** 3
+
+def offset_at(tt):
+    off = 0.0; prev = 0.0
+    for it in items:
+        if it["kind"] == "q": continue
+        tgt = max(0.0, it["bottom"] - CHAT_H + 10)
+        if tt >= it["appear"]:
+            off_after = tgt
+            k = ease((tt - it["appear"]) / 0.35)
+            cur = prev + (tgt - prev) * k
+            prev_val = tgt
+            prev = tgt
+            off = cur
+            # prev wird für den nächsten Eintrag: Ziel
+        else:
+            break
+    return off
+
+# schneller: Offsets vorab
+targets = []
+prevt = 0.0
+for it in items:
+    if it["kind"] == "q": continue
+    tg = max(0.0, it["bottom"] - CHAT_H + 10)
+    targets.append((it["appear"], prevt, tg)); prevt = tg
+import bisect
+app_times = [a for a, _, _ in targets]
+def offset(tt):
+    i = bisect.bisect_right(app_times, tt) - 1
+    if i < 0: return 0.0
+    a, p, g = targets[i]
+    return p + (g - p) * ease((tt - a) / 0.35)
+
+# ---------- statische Basis ----------
+def base_frame():
+    im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 92), fill=BG2); d.line((0, 92, W, 92), fill=(30, 31, 34), width=3)
+    d.text((LEFT, 26), "#", font=f_head, fill=MUTED); d.text((LEFT + 34, 26), "weltkrieg-2-gruppenchat", font=f_head, fill=(242, 243, 245))
+    d.text((W - 560, 34), "9 Mitglieder online", font=f_type, fill=MUTED)
+    d.rectangle((0, CHAT_BOT, W, H), fill=BG)
+    return im
+BASE = base_frame()
+
+def footer(tt, typing_names, quiet):
+    im = Image.new("RGB", (W, H - CHAT_BOT), BG); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((LEFT, 40, LEFT + 1490, 120), 16, fill=(56, 58, 64))
+    d.text((LEFT + 34, 62), "Nachricht an #weltkrieg-2-gruppenchat", font=f_ph, fill=(130, 136, 144))
+    if quiet and int(tt * 1.6) % 2 == 0:
+        d.rectangle((LEFT + 28, 62, LEFT + 31, 100), fill=(240, 240, 240))
+    if typing_names:
+        dots = "." * (int(tt * 3) % 3 + 1)
+        d.text((LEFT + 4, 4), typing_names + " schreibt " + dots, font=f_type, fill=MUTED)
+    elif quiet:
+        d.text((LEFT + 4, 4), "Niemand schreibt.", font=f_type, fill=MUTED)
+    return im
+
+def make_frame(tt):
+    if tt < 3.2:   # Titelkarte
+        im = Image.new("RGB", (W, H), BG3); d = ImageDraw.Draw(im)
+        a = ease(tt / 0.6) * (1 - ease((tt - 2.6) / 0.6))
+        c = lambda col: tuple(int(v * a + BG3[i] * (1 - a)) for i, v in enumerate(col))
+        t1 = "WELTKRIEG 2"; t2 = "als Gruppenchat"
+        d.text((W / 2 - f_big.getlength(t1) / 2, 380), t1, font=f_big, fill=c((255, 255, 255)))
+        d.text((W / 2 - f_sub.getlength(t2) / 2, 500), t2, font=f_sub, fill=c((190, 195, 205)))
+        return im
+    if tt > END - 4.0:
+        im = Image.new("RGB", (W, H), BG3); d = ImageDraw.Draw(im)
+        a = ease((tt - (END - 4.0)) / 0.8)
+        c = lambda col: tuple(int(v * a + BG3[i] * (1 - a)) for i, v in enumerate(col))
+        l1 = "Welches Ereignis soll als Nächstes in den Chat?"; l2 = "Schreib es in die Kommentare."
+        d.text((W / 2 - f_sub.getlength(l1) / 2, 450), l1, font=f_sub, fill=c((255, 255, 255)))
+        d.text((W / 2 - f_sub.getlength(l2) / 2, 520), l2, font=f_sub, fill=c((150, 160, 175)))
+        return im
+    im = BASE.copy()
+    chat = Image.new("RGBA", (W, CHAT_H), BG + (255,))
+    off = offset(tt)
+    typing = None; quiet = False
+    for it in items:
+        if it["kind"] == "q":
+            if it["appear"] <= tt < it["quiet_until"]: quiet = True
+            continue
+        if tt < it["appear"]:
+            if it["kind"] == "m" and it["typing_start"] <= tt:
+                typing = USERS[it["who"]][0]
+            continue
+        yy = it["y"] - off
+        if yy + it["h"] < 0 or yy > CHAT_H: continue
+        a = ease((tt - it["appear"]) / 0.22)
+        layer = it["layer"]
+        if a < 1:
+            layer = layer.copy(); layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
+        chat.alpha_composite(layer, (0, int(round(yy))))
+    im.paste(chat.convert("RGB"), (0, CHAT_TOP))
+    # Header-Schatten über dem Chat
+    im.paste(footer(tt, typing, quiet), (0, CHAT_BOT))
+    return im
+
+# ---------- Audio ----------
+SR = 44100
+def build_audio():
+    n = int(TOTAL * SR); tt = np.arange(n) / SR
+    pad = np.zeros(n)
+    for f, a in ((110.0, .5), (164.81, .4), (220.0, .35), (261.63, .25)):
+        pad += a * np.sin(2 * np.pi * f * tt + 0.3 * np.sin(2 * np.pi * 0.07 * tt))
+    pad *= 0.06 * (0.75 + 0.25 * np.sin(2 * np.pi * 0.05 * tt))
+    # ernster Abschnitt: leiser Pad, keine Pings
+    ser0 = ser1 = None
+    for it in items:
+        if it["kind"] == "s" and "Wannsee" in it["text"] and ser0 is None: ser0 = it["appear"]
+        if it["kind"] == "q" and ser0 is not None and it["appear"] >= ser0 and ser1 is None: ser1 = it["quiet_until"]
+    env = np.ones(n)
+    if ser0 is not None and ser1 is not None:
+        for k in range(len(env)):
+            pass
+        i0, i1 = int(ser0 * SR), int(ser1 * SR)
+        env[i0:i1] = 0.45
+    env *= np.clip(tt / 2.5, 0, 1) * np.clip((TOTAL - tt) / 3.0, 0, 1)
+    out = pad * env
+    def ping(t0, f, amp):
+        i0 = int(t0 * SR); L = int(0.18 * SR)
+        if i0 + L > n: return
+        x = np.arange(L) / SR
+        s = amp * (np.sin(2 * np.pi * f * x) + 0.4 * np.sin(2 * np.pi * f * 2 * x)) * np.exp(-x * 28)
+        out[i0:i0 + L] += s
+    for it in items:
+        if it["kind"] == "q": continue
+        if ser0 is not None and ser1 is not None and ser0 - 0.01 <= it["appear"] <= ser1: continue
+        if it["kind"] == "m":
+            f = 520 + (hash(it["who"]) % 7) * 40
+            ping(it["appear"], f, 0.10)
+        elif it["kind"] == "s": ping(it["appear"], 330, 0.08)
+        elif it["kind"] == "d": ping(it["appear"], 260, 0.06)
+    out = np.clip(out, -0.95, 0.95)
+    st = np.stack([out, out], 1)
+    pcm = (st * 32767).astype(np.int16)
+    path = os.path.join(TMP, "audio.wav")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+    return path
+
+os.environ["PYTHONHASHSEED"] = "0"
+apath = build_audio()
+out_mp4 = os.path.join(OUT_DIR, "weltkrieg2_gruppenchat_DE_v1.mp4" if LIMIT == len(S) else "test.mp4")
+cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+       "-i", apath, "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+       "-shortest", "-movflags", "+faststart", out_mp4]
+p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+nf = int(TOTAL * FPS); last = None; lastkey = None
+for i in range(nf):
+    tt = i / FPS
+    # Schlüssel: nur neu rendern, wenn sich etwas ändert
+    key = (round(offset(tt), 1), int(tt * 3) if any(it["kind"] == "m" and it.get("typing_start", 1e9) <= tt < it["appear"] for it in items) else -1,
+           int(tt * 1.6) if any(it["kind"] == "q" and it["appear"] <= tt < it["quiet_until"] for it in items) else -1,
+           min(int((tt - max([it["appear"] for it in items if it["kind"] != "q" and it["appear"] <= tt] + [-9])) / 0.05), 6) if tt >= 3.2 else int(tt * 24),
+           tt > END - 4.0 and int(tt * 24))
+    if key != lastkey:
+        last = make_frame(tt).tobytes(); lastkey = key
+    p.stdin.write(last)
+    if i % 1200 == 0: print("frame", i, "/", nf, flush=True)
+p.stdin.close(); p.wait()
+print("fertig:", out_mp4)
