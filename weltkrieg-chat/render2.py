@@ -298,6 +298,27 @@ def make_frame(tt):
 
 # ---------- Audio ----------
 SR = 44100
+
+def load_mp3(name):
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(TMP, "sfx", name), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True)
+    a = np.frombuffer(p.stdout, dtype=np.float32).astype(np.float64)
+    pk = np.max(np.abs(a)) or 1.0
+    return a / pk
+
+def music_track(n):
+    m = load_mp3("music.mp3"); L = len(m); xf = int(0.5 * SR)
+    track = np.zeros(n); pos = 0; first = True
+    while pos < n:
+        seg = m.copy()
+        if not first: seg[:xf] *= np.linspace(0, 1, xf)
+        seg[-xf:] *= np.linspace(1, 0, xf)
+        end = min(n, pos + L)
+        track[pos:end] += seg[:end - pos]
+        pos += L - xf; first = False
+    return track
+
+SFX_FOR = {"laugh": ["laugh1.mp3", "laugh2.mp3"], "skull": ["laugh2.mp3", "laugh1.mp3"], "cry": ["sigh.mp3"], "think": ["grunt.mp3"], "neutral": ["grunt.mp3"]}
+
 def build_audio():
     n = int(TOTAL * SR); tt = np.arange(n) / SR
     pad = np.zeros(n)
@@ -316,7 +337,10 @@ def build_audio():
         i0, i1 = int(ser0 * SR), int(ser1 * SR)
         env[i0:i1] = 0.45
     env *= np.clip(tt / 2.5, 0, 1) * np.clip((TOTAL - tt) / 3.0, 0, 1)
-    out = pad * env
+    if os.path.exists(os.path.join(TMP, "sfx", "music.mp3")):
+        out = music_track(n) * 0.20 * env
+    else:
+        out = pad * env
     def ping(t0, f, amp):
         i0 = int(t0 * SR); L = int(0.18 * SR)
         if i0 + L > n: return
@@ -329,9 +353,23 @@ def build_audio():
         if it["kind"] == "m":
             f = 520 + (hash(it["who"]) % 7) * 40
             ping(it["appear"], f, 0.10)
-        if it["kind"] == "m" and it.get("reacts"): ping(it["react_t"], 1250, 0.05)
         if it["kind"] == "s": ping(it["appear"], 330, 0.08)
         elif it["kind"] == "d": ping(it["appear"], 260, 0.06)
+    # Reaktions-Sounds (Lachen, Seufzen, Kryxen) im Moment der Reaktion
+    cnt = 0
+    for it in items:
+        if it["kind"] != "m" or not it.get("reacts"): continue
+        done = set()
+        for k, (name, tot) in enumerate(it["reacts"][:2]):
+            files = SFX_FOR.get(name)
+            if not files: continue
+            f = files[cnt % len(files)]; cnt += 1
+            if f in done: continue
+            done.add(f)
+            a = load_mp3(f) * 0.75
+            i0 = int((it["react_t"] + 0.30 * k) * SR)
+            if i0 >= n: continue
+            e = min(n, i0 + len(a)); out[i0:e] += a[:e - i0]
     out = np.clip(out, -0.95, 0.95)
     st = np.stack([out, out], 1)
     pcm = (st * 32767).astype(np.int16)
