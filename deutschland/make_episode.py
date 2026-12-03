@@ -19,10 +19,46 @@ GAP = 0.28  # Pause zwischen Zeilen (s)
 
 
 # ---------- Audio ----------
-def tts(char, text, out):
-    model, ls = VOICES[char]
-    subprocess.run([PIPER, "-m", "piper", "-m", os.path.join(VOICE_DIR, model), "--length-scale", str(ls),
-                    "-f", out, "--", text], check=True, stderr=subprocess.DEVNULL)
+# TTS=piper (offline, flach) | edge (kostenlos, ausdrucksstärker, braucht Internet) | gemini (GEMINI_API_KEY, am besten)
+TTS_BACKEND = os.environ.get("TTS", "piper")
+EDGE_VOICES = {"K": "de-DE-ChristophNeural", "A": "de-DE-TanjaNeural"}
+EDGE_PROSODY = {  # Emotion -> (rate, pitch, volume)
+    "neutral": ("+0%", "+0Hz", "+0%"), "shock": ("+14%", "+28Hz", "+10%"),
+    "angry": ("+12%", "-6Hz", "+25%"), "smile": ("+2%", "+14Hz", "+0%"),
+    "bored": ("-14%", "-18Hz", "-5%"),
+}
+GEMINI_VOICES = {"K": os.environ.get("GEMINI_VOICE_K", "Puck"), "A": os.environ.get("GEMINI_VOICE_A", "Kore")}
+GEMINI_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
+GEMINI_STYLE = {
+    "neutral": "höflich und leicht verwirrt", "shock": "fassungslos, entsetzt, die Stimme überschlägt sich",
+    "angry": "wütend, laut und genervt", "smile": "übertrieben freundlich, süßlich, mit falscher Herzlichkeit",
+    "bored": "gelangweilt, monoton, müde, als hätte sie das schon tausendmal gesagt",
+}
+
+
+def tts(char, text, out, emo="neutral"):
+    if TTS_BACKEND == "edge":
+        rate, pitch, vol = EDGE_PROSODY.get(emo, EDGE_PROSODY["neutral"])
+        subprocess.run(["edge-tts", "--voice", EDGE_VOICES[char], f"--rate={rate}", f"--pitch={pitch}",
+                        f"--volume={vol}", "--text", text, "--write-media", out], check=True)
+    elif TTS_BACKEND == "gemini":
+        import base64, urllib.request
+        body = {"contents": [{"parts": [{"text": f"Sprich auf Deutsch wie ein überzeichneter Cartoon-Charakter, "
+                                                   f"{GEMINI_STYLE.get(emo, '')}: {text}"}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": GEMINI_VOICES[char]}}}}}
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+            data=json.dumps(body).encode(), headers={"Content-Type": "application/json",
+                                                     "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+        resp = json.load(urllib.request.urlopen(req, timeout=120))
+        pcm = base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        with wave.open(out, "wb") as f:
+            f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000); f.writeframes(pcm)
+    else:
+        model, ls = VOICES[char]
+        subprocess.run([PIPER, "-m", "piper", "-m", os.path.join(VOICE_DIR, model), "--length-scale", str(ls),
+                        "-f", out, "--", text], check=True, stderr=subprocess.DEVNULL)
 
 
 def load_wav(path):
@@ -36,7 +72,7 @@ def build_audio(lines, workdir):
     timeline, chunks, t = [], [np.zeros(int(0.35 * SR), np.float32)], 0.35
     for i, ln in enumerate(lines):
         p = os.path.join(workdir, f"l{i:02d}.wav")
-        tts(ln["c"], ln["say"], p)
+        tts(ln["c"], ln["say"], p, ln.get("emo", "neutral"))
         a = load_wav(p)
         # Stille am Ende wegschneiden
         idx = np.where(np.abs(a) > 0.01)[0]
@@ -105,20 +141,24 @@ def center_text(ctx, s, cx, y, size, col="#111111"):
     rgb(ctx, col); ctx.move_to(cx - e.width / 2 - e.x_bearing, y); ctx.show_text(s)
 
 
-def background(ctx):
+def background(ctx, scene="amt"):
     rgb(ctx, "#dfe6e9"); ctx.rectangle(0, 0, W, H); ctx.fill()
     rgb(ctx, "#b0bec5"); ctx.rectangle(0, 1390, W, H - 1390); ctx.fill()
     rgb(ctx, "#90a4ae"); ctx.rectangle(0, 1380, W, 12); ctx.fill()
     # Schild
     rrect(ctx, 290, 432, 500, 78, 14); rgb(ctx, "#37474f"); ctx.fill()
-    center_text(ctx, "BÜRGERAMT", 540, 488, 50, "#ffffff")
+    center_text(ctx, "BAHNHOF" if scene == "bahn" else "BÜRGERAMT", 540, 488, 50, "#ffffff")
     # Uhr (bleibt immer auf 5 vor 12)
     circle(ctx, 540, 640, 58, "#ffffff", "#37474f", 8)
     line(ctx, 540, 640, 540, 596, 7); line(ctx, 540, 640, 526, 598, 5)
     # Nummernanzeige
     rrect(ctx, 840, 505, 170, 110, 12); rgb(ctx, "#212121"); ctx.fill()
-    center_text(ctx, "Nr. 4711", 925, 545, 30, "#ffeb3b")
-    center_text(ctx, "Warten...", 925, 590, 26, "#ff5252")
+    if scene == "bahn":
+        center_text(ctx, "ICE 1234", 925, 545, 28, "#ffeb3b")
+        center_text(ctx, "+5 Min.", 925, 590, 30, "#ff5252")
+    else:
+        center_text(ctx, "Nr. 4711", 925, 545, 30, "#ffeb3b")
+        center_text(ctx, "Warten...", 925, 590, 26, "#ff5252")
 
 
 def klaus(ctx, x, hy, mouth, emo, t, talking):
@@ -172,7 +212,7 @@ def klaus(ctx, x, hy, mouth, emo, t, talking):
         ctx.curve_to(x - 8, my + 4 + sm, x + 8, my + 4 + sm, x + 24, my + 4); ctx.stroke()
 
 
-def amtmann(ctx, x, hy, mouth, emo, t, talking, stamp):
+def amtmann(ctx, x, hy, mouth, emo, t, talking, stamp, scene="amt"):
     hy += math.sin(t * 2.2) * 3
     # Torso (Blazer)
     rrect(ctx, x - 125, hy + 120, 250, 520, 70); rgb(ctx, "#8e2a3a"); ctx.fill_preserve()
@@ -204,15 +244,18 @@ def amtmann(ctx, x, hy, mouth, emo, t, talking, stamp):
         sm = 8 if emo == "smile" else -8
         rgb(ctx, "#b71c1c"); ctx.set_line_width(10); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         ctx.move_to(x - 22, my + 4); ctx.curve_to(x - 8, my + 4 + sm, x + 8, my + 4 + sm, x + 22, my + 4); ctx.stroke()
+    if scene == "bahn":  # Dienstmütze
+        rrect(ctx, x - 100, hy - 150, 200, 62, 14); rgb(ctx, "#c62828"); ctx.fill_preserve(); rgb(ctx, "#111"); ctx.set_line_width(6); ctx.stroke()
+        rrect(ctx, x - 118, hy - 98, 236, 22, 8); rgb(ctx, "#8e0000"); ctx.fill()
     return hy, stamp
 
 
-def desk_and_props(ctx, hy, stamp):
+def desk_and_props(ctx, hy, stamp, scene="amt"):
     # Tisch vorne
     rrect(ctx, 500, 1010, 640, 62, 14); rgb(ctx, "#8d6e63"); ctx.fill_preserve(); rgb(ctx, "#111"); ctx.set_line_width(6); ctx.stroke()
     ctx.rectangle(515, 1072, 570, 420); rgb(ctx, "#6d4c41"); ctx.fill_preserve(); rgb(ctx, "#111"); ctx.stroke()
     rrect(ctx, 650, 1150, 260, 90, 10); rgb(ctx, "#ffffff"); ctx.fill()
-    center_text(ctx, "ANTRAG", 780, 1210, 46, "#8e2a3a")
+    center_text(ctx, "SERVICE" if scene == "bahn" else "ANTRAG", 780, 1210, 46, "#8e2a3a")
     # Aktenstapel
     for i in range(5):
         rrect(ctx, 580 + (i % 2) * 8, 990 - i * 16, 190, 16, 3); rgb(ctx, "#fff8e1" if i % 2 else "#ffecb3"); ctx.fill_preserve()
@@ -293,10 +336,11 @@ def render(ep, out):
         for ln in tl:
             if ln["c"] == "A" and 0 <= t - ln["t0"] < 0.3:
                 stamp = max(stamp, 1 - abs((t - ln["t0"]) - 0.15) / 0.15)
-        background(ctx)
+        sc = ep.get("scene", "amt")
+        background(ctx, sc)
         klaus(ctx, 270, 640, mo if who == "K" else 0, emo["K"], t, who == "K")
-        ahy, _ = amtmann(ctx, 790, 760, mo if who == "A" else 0, emo["A"], t, who == "A", stamp)
-        desk_and_props(ctx, ahy, stamp)
+        ahy, _ = amtmann(ctx, 790, 760, mo if who == "A" else 0, emo["A"], t, who == "A", stamp, sc)
+        desk_and_props(ctx, ahy, stamp, sc)
         title_plate(ctx, ep["title"])
         if cur:
             subtitles(ctx, cur, t)

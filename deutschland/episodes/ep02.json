@@ -1,0 +1,16 @@
+{
+  "scene": "bahn",
+  "title": "DEUTSCHE BAHN: AB WANN IST ES ZU SPÄT?",
+  "quelle": "DB zählt im Fernverkehr einen Halt als pünktlich bei weniger als 6 Minuten Verspätung (betriebliche Pünktlichkeit); Reisendenpünktlichkeit: bis 15:59 Min. (deutschebahn.com, Bundestag hib 960/2026)",
+  "lines": [
+    {"c": "K", "emo": "angry", "say": "Mein Zug hat fünf Minuten Verspätung!", "sub": "Mein Zug hat 5 Minuten Verspätung!"},
+    {"c": "A", "emo": "smile", "say": "Dann ist er pünktlich.", "sub": "Dann ist er pünktlich."},
+    {"c": "K", "emo": "shock", "say": "Wie bitte?!", "sub": "Wie bitte?!"},
+    {"c": "A", "emo": "bored", "say": "Im Fernverkehr gilt alles unter sechs Minuten als pünktlich.", "sub": "Im Fernverkehr gilt alles unter 6 Minuten als pünktlich."},
+    {"c": "K", "emo": "angry", "say": "Und bei sechs Minuten?", "sub": "Und bei 6 Minuten?"},
+    {"c": "A", "emo": "smile", "say": "Dann ist er verspätet. Offiziell.", "sub": "Dann ist er verspätet. Offiziell."},
+    {"c": "K", "emo": "shock", "say": "Und inoffiziell?", "sub": "Und inoffiziell?"},
+    {"c": "A", "emo": "bored", "say": "Inoffiziell nennen wir das ein Abenteuer.", "sub": "Inoffiziell nennen wir das ein Abenteuer."},
+    {"c": "K", "emo": "angry", "say": "Wie lange wartet ihr schon auf euren Zug? Schreibt es in die Kommentare!", "sub": "Wie lange wartet ihr schon auf euren Zug? Schreibt es in die Kommentare!"}
+  ]
+}
