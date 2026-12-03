@@ -72,6 +72,31 @@ def flag_avatar(code, size=80):
     return out
 _FA = {}
 
+
+EMO = {}
+def emoji_img(name, size=30):
+    if name not in EMO:
+        EMO[name] = Image.open(os.path.join(TMP, "emoji", name + ".png")).convert("RGBA").resize((size, size), Image.LANCZOS)
+    return EMO[name]
+
+def react_count(it, tt, i, total):
+    t0 = it["react_t"] + i * 0.18
+    if tt < t0: return 0
+    return max(1, int(round(total * ease((tt - t0) / 1.1))))
+
+def draw_reacts(chat, it, tt, yy):
+    if not it.get("reacts") or tt < it["react_t"]: return
+    d = ImageDraw.Draw(chat); x = TEXT_X; y0 = int(round(yy)) + it["react_y"]
+    for i, (name, total) in enumerate(it["reacts"]):
+        c = react_count(it, tt, i, total)
+        if c == 0: continue
+        label = str(c); tw = f_type.getlength(label)
+        w = int(46 + tw + 18)
+        d.rounded_rectangle((x, y0, x + w, y0 + 40), 12, fill=(46, 48, 56), outline=(82, 86, 98), width=2)
+        chat.alpha_composite(emoji_img(name), (x + 12, y0 + 5))
+        d.text((x + 48, y0 + 5), label, font=f_type, fill=(190, 196, 206))
+        x += w + 12
+
 SERIOUS_KEYS = ("Wannsee", "sechs Millionen", "nichts zu scherzen", "mindestens 70 Millionen")
 
 def build_item(kind, who, text):
@@ -120,17 +145,24 @@ items = []   # dict: kind, who, text, layer, h, y_top, appear, typing_start
 TITLE_T = 1.8 if FAST else 3.2
 t = TITLE_T      # Titelkarte
 y = 28
-for kind, who, text in S[:LIMIT]:
+for entry in S[:LIMIT]:
+    kind, who, text = entry[:3]; reacts = entry[3] if len(entry) > 3 else []
     if kind == "q":
         items.append(dict(kind="q", appear=t, quiet_until=t + 6.5))
         t += 6.5 + 0.4
         continue
     layer, h = build_item(kind, who, text)
     n = len(text)
-    it = dict(kind=kind, who=who, text=text, layer=layer, h=h, y=y)
+    react_y = None
+    if reacts and kind == "m":
+        react_y = h - 8; h += 50
+        # Layer vergrößern (Platz für Reaktionszeile)
+        L2 = Image.new("RGBA", (W, h), (0, 0, 0, 0)); L2.paste(layer, (0, 0)); layer = L2
+    it = dict(kind=kind, who=who, text=text, layer=layer, h=h, y=y, reacts=reacts, react_y=react_y)
     if kind == "m":
         ty = (0.5 + min(0.8, 0.012 * n)) if FAST else (0.7 + min(1.1, 0.02 * n)); it["typing_start"] = t; t += ty
         it["appear"] = t; t += (max(1.2, 0.04 * n + 0.6) if FAST else max(1.6, 0.05 * n + 0.9))
+        if reacts: it["react_t"] = t - (0.55 if FAST else 0.9)
     elif kind == "d":
         it["appear"] = t; t += (1.2 if FAST else 2.0)
     else:
@@ -163,12 +195,34 @@ def offset_at(tt):
     return off
 
 # schneller: Offsets vorab
+BATCH_MAX = getattr(M, "BATCH", 2)
+segs = []; cur = []
+for it in items:
+    if it["kind"] == "q":
+        if cur: segs.append(cur); cur = []
+        continue
+    if it["kind"] == "d" and cur: segs.append(cur); cur = []
+    cur.append(it)
+if cur: segs.append(cur)
+batches = []
+for sg in segs:
+    nd = [i for i, c in enumerate(sg) if c["kind"] != "d"]
+    start = 0; k = 0
+    chunk = []
+    for c in sg:
+        chunk.append(c)
+        if c["kind"] != "d": k += 1
+        rest = len([x for x in sg[sg.index(c) + 1:] if x["kind"] != "d"])
+        hh = chunk[-1]["bottom"] - chunk[0]["y"]
+        if (k >= BATCH_MAX and rest != 1) or hh > CHAT_H * 0.78 or (k >= BATCH_MAX + 1):
+            batches.append(chunk); chunk = []; k = 0
+    if chunk: batches.append(chunk)
 targets = []
 prevt = 0.0
-for it in items:
-    if it["kind"] == "q": continue
-    tg = max(0.0, it["bottom"] - CHAT_H + 10)
-    targets.append((it["appear"], prevt, tg)); prevt = tg
+for b in batches:
+    tg = max(0.0, b[-1]["bottom"] - CHAT_H + 10)
+    targets.append((b[0]["appear"], prevt, tg)); prevt = tg
+print("Batches:", [len(b) for b in batches], flush=True)
 import bisect
 app_times = [a for a, _, _ in targets]
 def offset(tt):
@@ -236,6 +290,7 @@ def make_frame(tt):
         if a < 1:
             layer = layer.copy(); layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
         chat.alpha_composite(layer, (0, int(round(yy))))
+        draw_reacts(chat, it, tt, yy)
     im.paste(chat.convert("RGB"), (0, CHAT_TOP))
     # Header-Schatten über dem Chat
     im.paste(footer(tt, typing, quiet), (0, CHAT_BOT))
@@ -274,7 +329,8 @@ def build_audio():
         if it["kind"] == "m":
             f = 520 + (hash(it["who"]) % 7) * 40
             ping(it["appear"], f, 0.10)
-        elif it["kind"] == "s": ping(it["appear"], 330, 0.08)
+        if it["kind"] == "m" and it.get("reacts"): ping(it["react_t"], 1250, 0.05)
+        if it["kind"] == "s": ping(it["appear"], 330, 0.08)
         elif it["kind"] == "d": ping(it["appear"], 260, 0.06)
     out = np.clip(out, -0.95, 0.95)
     st = np.stack([out, out], 1)
@@ -298,7 +354,8 @@ for i in range(nf):
     key = (round(offset(tt), 1), int(tt * 3) if any(it["kind"] == "m" and it.get("typing_start", 1e9) <= tt < it["appear"] for it in items) else -1,
            int(tt * 1.6) if any(it["kind"] == "q" and it["appear"] <= tt < it["quiet_until"] for it in items) else -1,
            min(int((tt - max([it["appear"] for it in items if it["kind"] != "q" and it["appear"] <= tt] + [-9])) / 0.05), 6) if tt >= TITLE_T else int(tt * 24),
-           END_CARD and tt > END - 4.0 and int(tt * 24))
+           END_CARD and tt > END - 4.0 and int(tt * 24),
+           tuple(react_count(it, tt, i, tot) for it in items if it.get('reacts') and it['kind'] == 'm' for i, (_, tot) in enumerate(it['reacts'])))
     if key != lastkey:
         last = make_frame(tt).tobytes(); lastkey = key
     p.stdin.write(last)
