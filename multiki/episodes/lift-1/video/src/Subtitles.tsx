@@ -73,11 +73,11 @@ export const Subtitles: React.FC = () => {
             key={i}
             style={{
               fontFamily: "'Inter Black', 'Inter', 'DejaVu Sans', sans-serif",
-              fontSize: 96,
+              fontSize: 84,
               lineHeight: 1.08,
               color,
               textTransform: "uppercase", fontWeight: 900,
-              WebkitTextStroke: "10px #120c1a",
+              WebkitTextStroke: "9px #120c1a",
               paintOrder: "stroke fill",
               textShadow: "0 8px 0 #120c1a",
             }}

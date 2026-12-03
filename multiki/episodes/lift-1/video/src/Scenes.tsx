@@ -136,7 +136,7 @@ export const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const pop = spring({ frame: f - 6, fps: 30, config: { damping: 9 } });
   return (
     <Cam dur={dur} z0={1} z1={1.1} oy={800}>
-      <Cabin light={0.35} indicator="" hero={<Hero emotion="shock" x={-50} y={190} scale={1.9} tint="#ff6a50" body={false} />} />
+      <Cabin light={0.35} indicator="" hero={<Hero emotion="shock" x={90} y={384} scale={1.9} tint="#ff6a50" body={false} />} />
       <Svg>
         <g transform={`translate(780 520) scale(${pop})`}>
           <path
@@ -160,7 +160,7 @@ const RuleCard: React.FC<{ n: number; text: string; dur: number }> = ({ n, text,
   const sl = spring({ frame: f, fps, config: { damping: 11, mass: 0.7 } });
   const y = interpolate(sl, [0, 1], [900, 0]);
   const rot = interpolate(sl, [0, 1], [-14, -3]);
-  const shown = Math.max(0, Math.floor(interpolate(f, [8, 8 + text.length * 1.1], [0, text.length], clamp)));
+  const shown = Math.max(0, Math.floor(interpolate(f, [6, 6 + text.length * 0.55], [0, text.length], clamp)));
   return (
     <Cam dur={dur} z0={1} z1={1.12} oy={800}>
       <Svg>
@@ -177,10 +177,10 @@ const RuleCard: React.FC<{ n: number; text: string; dur: number }> = ({ n, text,
             <line key={i} x1={-310} y1={-150 + i * 92} x2={310} y2={-150 + i * 92} stroke="#b8a97f" strokeWidth={3} />
           ))}
           <circle cx={0} cy={-380} r={26} fill="#d63a2b" stroke={INK} strokeWidth={6} />
-          <text x={-300} y={-290} fontFamily="Georgia, serif" fontSize={64} fontStyle="italic" fill="#3a2f55">
+          <text x={-310} y={-300} fontFamily="Georgia, serif" fontSize={60} fontStyle="italic" fill="#3a2f55">
             Правило
           </text>
-          <text x={150} y={-130} textAnchor="middle" fontFamily={FONT} fontSize={300} fill="#d63a2b" transform="rotate(-4)">
+          <text x={170} y={-90} textAnchor="middle" fontFamily={FONT} fontSize={230} fill="#d63a2b" transform="rotate(-4)">
             №{n}
           </text>
           <text x={-300} y={120} fontFamily="Georgia, serif" fontSize={58} fontStyle="italic" fill="#3a2f55">
@@ -221,9 +221,9 @@ export const S5: React.FC<{ dur: number }> = ({ dur }) => {
     <Cam dur={dur} z0={1.0} z1={1.12} oy={900}>
       <Cabin indicator="" gap={gap} light={0.8} />
       <Svg>
-        <Hand x={540 - gap / 2 - 100} y={820} rot={-8} />
-        <Hand x={540 + gap / 2 + 100} y={820} rot={8} flip />
-        <g transform={`translate(540 980) rotate(-12) scale(${stamp * 1.2})`} opacity={stamp}>
+        <Hand x={540 - gap / 2 - 100} y={680} rot={-8} />
+        <Hand x={540 + gap / 2 + 100} y={680} rot={8} flip />
+        <g transform={`translate(540 820) rotate(-12) scale(${stamp * 1.2})`} opacity={stamp}>
           <circle r={250} fill="none" stroke="#e5252a" strokeWidth={34} />
           <line x1={-176} y1={-176} x2={176} y2={176} stroke="#e5252a" strokeWidth={34} strokeLinecap="round" />
         </g>
@@ -280,7 +280,7 @@ export const S8: React.FC<{ dur: number }> = ({ dur }) => {
   const pop = spring({ frame: f - 4, fps: 30, config: { damping: 9 } });
   return (
     <Cam dur={dur} z0={1} z1={1.12} oy={800}>
-      <Cabin light={0.4} indicator="" hero={<Hero emotion="scared" x={-40} y={200} scale={1.85} body={false} />} />
+      <Cabin light={0.4} indicator="" hero={<Hero emotion="scared" x={100} y={391} scale={1.85} body={false} />} />
       <Svg>
         <g transform={`translate(790 520) scale(${pop})`}>
           <circle r={150} fill="#fff" stroke={INK} strokeWidth={7} />
@@ -340,7 +340,7 @@ export const S10: React.FC<{ dur: number }> = ({ dur }) => {
       <Cabin
         light={0.9}
         indicator=""
-        hero={<Hero emotion="relieved" x={-30} y={190} scale={1.9} body={false} tint="#ffd9a0" />}
+        hero={<Hero emotion="relieved" x={90} y={384} scale={1.9} body={false} tint="#ffd9a0" />}
       />
       <Svg>
         {[0, 1, 2, 3, 4, 5].map((i) => {
@@ -403,13 +403,15 @@ export const S12: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const bob = Math.sin(f / 4) * 10;
   return (
-    <Cam dur={dur} z0={1} z1={1.15} oy={1150}>
+    <Cam dur={dur} z0={1} z1={1.12} oy={900}>
       <Svg>
         <rect width={W} height={H} fill="#caa271" />
         <rect width={W} height={H} fill="#2a2030" opacity={0.25} />
-        <Panel glow />
-        <g transform={`translate(${interpolate(f, [0, 12], [380, 0], { ...clamp, easing: out })} ${bob})`}>
-          <Arrow x={850} y={1000} rot={-135} color="#e5252a" />
+        <g transform="translate(54 -110) scale(0.9)">
+          <Panel glow />
+          <g transform={`translate(${interpolate(f, [0, 12], [380, 0], { ...clamp, easing: out })} ${bob})`}>
+            <Arrow x={850} y={1000} rot={-135} color="#e5252a" />
+          </g>
         </g>
       </Svg>
     </Cam>
@@ -420,14 +422,16 @@ export const S13: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const press = interpolate(f, [2, 8], [-80, 0], { ...clamp, easing: out });
   return (
-    <Cam dur={dur} z0={1.05} z1={1.2} oy={1230}>
+    <Cam dur={dur} z0={1.04} z1={1.14} oy={900}>
       <Svg>
         <rect width={W} height={H} fill="#caa271" />
         <rect width={W} height={H} fill="#2a2030" opacity={0.25} />
-        <Panel pressed glow />
-        <g transform={`translate(${520} ${1230 + 120 - press})`}>
-          <rect x={-46} y={-40} width={92} height={420} rx={46} fill="#f1c196" stroke={INK} strokeWidth={7} />
-          <rect x={-70} y={140} width={140} height={260} rx={44} fill="#e0553d" stroke={INK} strokeWidth={7} />
+        <g transform="translate(54 -110) scale(0.9)">
+          <Panel pressed glow />
+          <g transform={`translate(${520} ${1230 + 120 - press})`}>
+            <rect x={-46} y={-40} width={92} height={420} rx={46} fill="#f1c196" stroke={INK} strokeWidth={7} />
+            <rect x={-70} y={140} width={140} height={260} rx={44} fill="#e0553d" stroke={INK} strokeWidth={7} />
+          </g>
         </g>
       </Svg>
     </Cam>
@@ -559,7 +563,7 @@ export const S17: React.FC<{ dur: number }> = ({ dur }) => {
       </Svg>
       <Svg>
         <g opacity={0.9}>
-          <Hero emotion="scared" x={-40} y={190} scale={1.85} body={false} tint="#6fb4ff" />
+          <Hero emotion="scared" x={100} y={391} scale={1.85} body={false} tint="#6fb4ff" />
         </g>
         <rect width={W} height={H} fill="url(#beam)" />
         <rect width={W} height={H} fill="#03040a" opacity={0.55} />
@@ -599,7 +603,7 @@ export const S19: React.FC<{ dur: number }> = ({ dur }) => {
     <Cam dur={dur} z0={1} z1={1.1} oy={900}>
       <Svg>
         <rect width={W} height={H} fill="#06070d" />
-        <g transform={`translate(${540 + glitch} 800) scale(${pop})`}>
+        <g transform={`translate(${540 + glitch} 640) scale(${pop})`}>
           <text textAnchor="middle" fontFamily={FONT} fontSize={190} fill="#e5252a" stroke={INK} strokeWidth={8}>
             ЧАСТЬ 2
           </text>
@@ -608,7 +612,7 @@ export const S19: React.FC<{ dur: number }> = ({ dur }) => {
           </text>
         </g>
         {/* лифт-иконка */}
-        <g transform={`translate(540 1100) scale(${0.6 + 0.4 * pop})`} opacity={pop}>
+        <g transform={`translate(540 960) scale(${0.6 + 0.4 * pop})`} opacity={pop}>
           <rect x={-90} y={-130} width={180} height={260} rx={14} fill="#2a2f3a" stroke="#aeb6bf" strokeWidth={8} />
           <line x1={0} y1={-130} x2={0} y2={130} stroke="#aeb6bf" strokeWidth={8} />
           <path d="M -26 -190 L 0 -222 L 26 -190 Z" fill="#ffc933" />
@@ -645,11 +649,11 @@ export const S20: React.FC<{ dur: number }> = ({ dur }) => {
             В ЛИФТЕ
           </text>
         </g>
-        <g transform={`translate(${200 + fly * 620} ${1080 - fly * 120}) rotate(${-10 - fly * 8})`}>
+        <g transform={`translate(${200 + fly * 620} ${960 - fly * 120}) rotate(${-10 - fly * 8})`}>
           <path d="M 0 0 L 160 -50 L 70 70 L 50 20 Z" fill="#fff" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
           <path d="M 50 20 L 160 -50" stroke={INK} strokeWidth={6} />
         </g>
-        <text x={540} y={1250} textAnchor="middle" fontFamily={FONT} fontSize={50} fill="#9fb0d6" letterSpacing={6}>
+        <text x={540} y={1120} textAnchor="middle" fontFamily={FONT} fontSize={44} fill="#9fb0d6" letterSpacing={4}>
           ПРАВИЛА ВЫЖИВАНИЯ · ЧАСТЬ 1
         </text>
       </Svg>
