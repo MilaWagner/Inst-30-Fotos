@@ -3,3 +3,4 @@ multiki/references/*.mp4
 multiki/references/*.mov
 node_modules/
 multiki/episodes/*/out/
+multiki/library/

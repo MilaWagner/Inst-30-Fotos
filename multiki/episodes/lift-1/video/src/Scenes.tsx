@@ -107,14 +107,37 @@ const Cabin: React.FC<{ light?: number; gap?: number; indicator?: string; hero?:
 };
 
 // ---------- сцены ----------
-export const S1: React.FC<{ dur: number }> = ({ dur }) => (
-  <Cam dur={dur} z0={1} z1={1.14} oy={800}>
-    <Cabin
-      indicator="3—4"
-      hero={<Hero emotion="calm" x={340} y={600} scale={1} tint="#ffd9a0" />}
-    />
-  </Cam>
-);
+export const S1: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  // кабину трясёт: рывок лифта в самом начале
+  const k = Math.max(0, 1 - f / 40);
+  const sx = Math.sin(f * 3.1) * 26 * k;
+  const sy = Math.cos(f * 4.3) * 20 * k;
+  const rot = Math.sin(f * 2.3) * 2.2 * k;
+  const lamp = f < 6 ? 1 : f % 9 < 2 ? 0.2 : 1;
+  const emo = f < 40 ? "shock" : "scared";
+  return (
+    <Cam dur={dur} z0={1.2} z1={1.0} oy={800}>
+      <div style={{ position: "absolute", inset: 0, transform: `translate(${sx}px, ${sy}px) rotate(${rot}deg)` }}>
+        <Cabin
+          light={lamp}
+          indicator="3—4"
+          hero={<Hero emotion={emo} x={310} y={540} scale={1.15} tint="#ff6a50" />}
+        />
+      </div>
+      {/* красная вспышка на первом слове */}
+      <Svg>
+        <rect width={W} height={H} fill="#ff1f1f" opacity={interpolate(f, [0, 3, 14], [0.75, 0.45, 0], clamp)} />
+        {/* линии скорости по краям */}
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+          const x = i < 4 ? 20 + i * 40 : 1060 - (i - 4) * 40;
+          const h = 300 + ((i * 97 + f * 41) % 420);
+          return <rect key={i} x={x} y={(f * 60 + i * 230) % 2200 - 300} width={7} height={h} fill="#fff" opacity={0.18 * k} />;
+        })}
+      </Svg>
+    </Cam>
+  );
+};
 
 export const S2: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();

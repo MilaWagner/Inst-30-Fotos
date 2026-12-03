@@ -26,6 +26,77 @@ const anchorTimes = (): number[] => {
 const TIMES = anchorTimes();
 const SCENES = ORDER.map((C, i) => ({ t: TIMES[i], C }));
 
+// ---------- звуки: тип, сцена-якорь (или секунда), смещение, громкость ----------
+
+const T = (i: number) => TIMES[i];
+const EVENTS: { f: string; t: number; vol: number }[] = [
+  { f: "braam", t: 0, vol: 0.8 },
+  { f: "impact", t: 0.02, vol: 0.9 },
+  { f: "metal", t: 0.02, vol: 0.6 },
+  { f: "buzz", t: T(1), vol: 0.55 },
+  { f: "glitcherr", t: T(1) + 0.15, vol: 0.4 },
+  { f: "boom", t: T(2), vol: 0.8 },
+  { f: "chord", t: T(3), vol: 0.5 },
+  { f: "impact", t: T(3), vol: 0.8 },
+  { f: "type", t: T(3) + 0.25, vol: 0.5 },
+  { f: "deny", t: T(4), vol: 0.5 },
+  { f: "metal", t: T(5), vol: 0.7 },
+  { f: "sweep", t: T(5) - 0.1, vol: 0.5 },
+  { f: "chord", t: T(6), vol: 0.5 },
+  { f: "impact", t: T(6), vol: 0.8 },
+  { f: "type", t: T(6) + 0.25, vol: 0.5 },
+  { f: "error", t: T(7) - 0.05, vol: 0.4 },
+  { f: "whoosh", t: T(8), vol: 0.5 },
+  { f: "ding", t: T(9), vol: 0.5 },
+  { f: "chord", t: T(10), vol: 0.5 },
+  { f: "impact", t: T(10), vol: 0.8 },
+  { f: "type", t: T(10) + 0.25, vol: 0.5 },
+  { f: "press", t: T(11) + 0.5, vol: 0.8 },
+  { f: "press", t: T(12), vol: 0.8 },
+  { f: "notify", t: T(13), vol: 0.5 },
+  { f: "tick", t: T(14), vol: 0.5 },
+  { f: "tick", t: T(14) + 0.6, vol: 0.5 },
+  { f: "type", t: T(15), vol: 0.6 },
+  { f: "braamdark", t: T(16), vol: 0.7 },
+  { f: "buzz", t: T(16) + 0.1, vol: 0.4 },
+  { f: "error", t: T(17), vol: 0.6 },
+  { f: "riser", t: T(18) - 1.0, vol: 0.5 },
+  { f: "boom", t: T(18), vol: 0.9 },
+  { f: "ding", t: T(19), vol: 0.6 },
+];
+// свуш на каждой склейке
+const CUTS = TIMES.slice(1).map((t, i) => ({ f: i % 2 ? "swipe" : "whoosh", t: t - 0.05, vol: 0.3 }));
+
+const SfxTrack: React.FC = () => (
+  <>
+    <Audio src={staticFile("sfx/ambient.wav")} volume={0.12} loop />
+    {[...EVENTS, ...CUTS].map((e, i) => (
+      <Sequence key={i} from={Math.max(0, Math.round(e.t * FPS))} layout="none">
+        <Audio src={staticFile(`sfx/${e.f}.wav`)} volume={e.vol} />
+      </Sequence>
+    ))}
+  </>
+);
+
+// белая вспышка + виньетка на каждой склейке
+const CutFlash: React.FC = () => {
+  const f = useCurrentFrame();
+  let o = 0;
+  for (const t of TIMES.slice(1)) {
+    const d = f - Math.round(t * FPS);
+    if (d >= 0 && d < 4) o = Math.max(o, 0.35 * (1 - d / 4));
+  }
+  const pulse = 0.35 + Math.sin(f / 5) * 0.08;
+  return (
+    <>
+      <AbsoluteFill
+        style={{ background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(40,0,10,${pulse}) 100%)` }}
+      />
+      <AbsoluteFill style={{ background: "#fff", opacity: o }} />
+    </>
+  );
+};
+
 const Hud: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / FPS;
@@ -73,6 +144,7 @@ export const Episode: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
       <Audio src={staticFile("voice.mp3")} />
+      <SfxTrack />
       {SCENES.map((s, i) => {
         const from = Math.round(s.t * FPS);
         const next = i + 1 < SCENES.length ? Math.round(SCENES[i + 1].t * FPS) : from + 150;
@@ -83,6 +155,7 @@ export const Episode: React.FC = () => {
           </Sequence>
         );
       })}
+      <CutFlash />
       <Hud />
       <Subtitles />
     </AbsoluteFill>
