@@ -69,10 +69,10 @@ const CUTS = TIMES.slice(1).map((t, i) => ({ f: i % 2 ? "swipe" : "whoosh", t: t
 
 const SfxTrack: React.FC = () => (
   <>
-    <Audio src={staticFile("sfx/ambient.wav")} volume={0.12} loop />
+    <Audio src={staticFile("sfx/ambient.wav")} volume={0.04} loop />
     {[...EVENTS, ...CUTS].map((e, i) => (
       <Sequence key={i} from={Math.max(0, Math.round(e.t * FPS))} layout="none">
-        <Audio src={staticFile(`sfx/${e.f}.wav`)} volume={e.vol} />
+        <Audio src={staticFile(`sfx/${e.f}.wav`)} volume={e.vol * 0.3} />
       </Sequence>
     ))}
   </>
