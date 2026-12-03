@@ -2,9 +2,9 @@
 FAST = True
 END_CARD = False
 BATCH = 2
-TITLE1 = "ZWEITER WELTKRIEG"
-TITLE2 = "als Gruppenchat"
-CHANNEL = "weltkrieg-1939"
+TITLE1 = "Zweiter Weltkrieg"
+TITLE2 = "Gruppenchat"
+CHANNEL = "Zweiter Weltkrieg Gruppenchat"
 OUTNAME = "PILOT_weltkrieg2_DE"
 
 USERS = {
