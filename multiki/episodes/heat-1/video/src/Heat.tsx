@@ -235,7 +235,7 @@ export const H4: React.FC<{ dur: number }> = ({ dur }) => {
         <g transform={`translate(790 520) scale(${pop})`}>
           <path d="M 0 0 q -120 -20 -110 -110 q 10 -90 120 -90 q 120 0 120 90 q 0 80 -90 100 l -10 50 z" fill="#fff" stroke={INK} strokeWidth={7} />
           <text x={10} y={-65} textAnchor="middle" fontFamily={FONT} fontSize={150} fill="#d63a2b">
-            ?
+            3
           </text>
         </g>
       </Room>
@@ -552,3 +552,65 @@ export const H19: React.FC<{ dur: number }> = ({ dur }) => {
     </Cam>
   );
 };
+
+export const H23: React.FC<{ dur: number }> = ({ dur }) => (
+  <Cam dur={dur} z0={1.0} z1={1.15} oy={800}>
+    <Room>
+      <ColdHero emotion="determined" x={250} y={540} scale={1.25} shiver={0.4} />
+    </Room>
+  </Cam>
+);
+
+export const H21: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const warm = interpolate(f, [0, 40], [0, 1], clamp);
+  return (
+    <Cam dur={dur} z0={1.0} z1={1.15} oy={1000}>
+      <Svg>
+        <defs>
+          <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ff9a4d" />
+            <stop offset="1" stopColor="#ffd27a" />
+          </linearGradient>
+        </defs>
+        <rect width={W} height={H} fill="#3a3140" />
+        <rect x={560} y={260} width={420} height={640} fill="#d9dee4" stroke={INK} strokeWidth={7} />
+        <rect x={580} y={280} width={380} height={600} fill="url(#dawn)" opacity={0.4 + warm * 0.6} />
+        <circle cx={770} cy={640} r={90} fill="#fff3c4" opacity={warm} />
+        <rect y={1300} width={W} height={620} fill="#4a3a2a" />
+        <Radiator x={110} y={720} s={1.6} ice={false} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <path
+            key={i}
+            d={`M ${200 + i * 140} 640 q 30 -60 0 -120 q -30 -60 0 -120`}
+            stroke="#ff8a3d"
+            strokeWidth={14}
+            fill="none"
+            strokeLinecap="round"
+            opacity={warm * 0.8}
+            transform={`translate(0 ${-((f * 3 + i * 40) % 160)})`}
+          />
+        ))}
+        <rect width={W} height={H} fill="#ff9a4d" opacity={warm * 0.12} />
+      </Svg>
+    </Cam>
+  );
+};
+
+export const H22: React.FC<{ dur: number }> = ({ dur }) => (
+  <Cam dur={dur} z0={1.0} z1={1.12} oy={800}>
+    <Svg>
+      <defs>
+        <linearGradient id="warmwall" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e8b27a" />
+          <stop offset="1" stopColor="#a8704a" />
+        </linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#warmwall)" />
+      <rect x={0} y={1180} width={W} height={740} fill="#4a3a2a" stroke={INK} strokeWidth={5} />
+      <circle cx={850} cy={420} r={120} fill="#fff3c4" opacity={0.9} />
+      <Radiator x={80} y={820} s={0.8} ice={false} />
+      <ColdHero emotion="relieved" x={250} y={560} scale={1.2} shiver={0} />
+    </Svg>
+  </Cam>
+);

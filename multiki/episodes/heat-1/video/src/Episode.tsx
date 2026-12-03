@@ -7,11 +7,10 @@ import * as S from "./Heat";
 const FPS = 30;
 // начало каждой сцены — по якорным словам озвучки (timings.json), пересчитывается при смене голоса
 const ORDER: React.FC<{ dur: number }>[] = [
-  S.H1, S.H2, S.H3, S.H4, S.H5, S.H6, S.H7, S.H8, S.H9, S.H10,
-  S.H11, S.H12, S.H13, S.H14, S.H15, S.H16, S.H17, S.H18, S.H19,
+  S.H1, S.H2, S.H3, S.H4, S.H6, S.H7, S.H8, S.H10, S.H11, S.H12, S.H23, S.H15, S.H21, S.H22,
 ];
-const ANCHORS = ["Блядь", "Отопление", "улице", "Что", "Правило", "Замерь", "сфоткай", "звони", "Правило", "Не",
-  "самодельными", "Это", "Правило", "Дрожь", "Когда", "Звони", "А", "Об", "Отправь"];
+const ANCHORS = ["Блядь", "квартире", "улице", "сделал", "замерил", "сфоткал", "позвонил", "Газовую", "самодельные", "Это",
+  "Надел", "Если", "Но", "Квартира"];
 const norm = (x: string) => x.toLowerCase().replace(/[.,!?—…:;«»]/g, "");
 const anchorTimes = (): number[] => {
   const ws = timings.words as { w: string; s: number; e: number }[];
@@ -35,35 +34,22 @@ const EVENTS: { f: string; t: number; vol: number }[] = [
   { f: "metal", t: 0.02, vol: 0.6 },
   { f: "thud", t: T(1), vol: 0.6 },
   { f: "riser", t: T(2) - 0.4, vol: 0.4 },
-  { f: "boom", t: T(3), vol: 0.8 },
-  { f: "chord", t: T(4), vol: 0.5 },
-  { f: "impact", t: T(4), vol: 0.8 },
-  { f: "type", t: T(4) + 0.25, vol: 0.5 },
-  { f: "tick", t: T(5), vol: 0.5 },
-  { f: "tick", t: T(5) + 0.4, vol: 0.5 },
-  { f: "tick", t: T(5) + 0.8, vol: 0.5 },
-  { f: "notify", t: T(6) + 0.45, vol: 0.5 },
-  { f: "press", t: T(7) + 0.5, vol: 0.7 },
-  { f: "ding", t: T(7) + 1.0, vol: 0.4 },
-  { f: "chord", t: T(8), vol: 0.5 },
-  { f: "impact", t: T(8), vol: 0.8 },
-  { f: "type", t: T(8) + 0.25, vol: 0.5 },
-  { f: "deny", t: T(9) + 0.2, vol: 0.5 },
-  { f: "buzz", t: T(9), vol: 0.4 },
-  { f: "deny", t: T(10) + 0.2, vol: 0.5 },
-  { f: "warn", t: T(11), vol: 0.6 },
+  { f: "boom", t: T(3), vol: 0.7 },
+  { f: "tick", t: T(4), vol: 0.5 },
+  { f: "tick", t: T(4) + 0.4, vol: 0.5 },
+  { f: "tick", t: T(4) + 0.8, vol: 0.5 },
+  { f: "notify", t: T(5) + 0.45, vol: 0.5 },
+  { f: "press", t: T(6) + 0.6, vol: 0.7 },
+  { f: "ding", t: T(6) + 1.1, vol: 0.4 },
+  { f: "deny", t: T(7) + 0.2, vol: 0.5 },
+  { f: "buzz", t: T(7), vol: 0.4 },
+  { f: "deny", t: T(8) + 0.2, vol: 0.5 },
+  { f: "warn", t: T(9), vol: 0.6 },
+  { f: "braamdark", t: T(9), vol: 0.6 },
   { f: "braamdark", t: T(11), vol: 0.6 },
-  { f: "chord", t: T(12), vol: 0.5 },
-  { f: "impact", t: T(12), vol: 0.8 },
-  { f: "type", t: T(12) + 0.25, vol: 0.5 },
-  { f: "glitcherr", t: T(13), vol: 0.3 },
-  { f: "braamdark", t: T(14), vol: 0.7 },
-  { f: "type", t: T(15), vol: 0.6 },
-  { f: "press", t: T(15) + 0.5, vol: 0.6 },
-  { f: "riser", t: T(16) - 0.4, vol: 0.4 },
-  { f: "riser", t: T(17) - 1.0, vol: 0.5 },
-  { f: "boom", t: T(17), vol: 0.9 },
-  { f: "ding", t: T(18), vol: 0.6 },
+  { f: "riser", t: T(12) - 0.5, vol: 0.4 },
+  { f: "ding", t: T(12) + 0.1, vol: 0.5 },
+  { f: "chime", t: T(13), vol: 0.4 },
 ];
 // свуш на каждой склейке
 const CUTS = TIMES.slice(1).map((t, i) => ({ f: i % 2 ? "swipe" : "whoosh", t: t - 0.05, vol: 0.3 }));
@@ -101,7 +87,7 @@ const CutFlash: React.FC = () => {
 const Hud: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / FPS;
-  const rule = t >= TIMES[12] ? 3 : t >= TIMES[8] ? 2 : t >= TIMES[4] ? 1 : 0;
+  const rule = 0;
   return (
     <div style={{ position: "absolute", left: 70, top: 262, display: "flex", alignItems: "center", gap: 18 }}>
       <div
@@ -118,7 +104,7 @@ const Hud: React.FC = () => {
       >
         ВЫЖИВАНИЕ · ОТОПЛЕНИЕ
       </div>
-      {[1, 2, 3].map((n) => (
+      {[].map((n: number) => (
         <div
           key={n}
           style={{
