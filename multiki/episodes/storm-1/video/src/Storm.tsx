@@ -111,7 +111,7 @@ export const S2: React.FC<P> = ({ dur }) => {
     <Cam dur={dur} z0={1} z1={1.06} ox={540} oy={900}>
       <Field flash={f % 70 > 62 ? 0.8 : 0} boltX={900}>
         <Card n={1} t={f}><Ban t={f - 20}><TreeI /></Ban></Card>
-        <G xc={300} s={0.62} emotion="calm" action="idle" />
+        <G xc={300} s={0.5} emotion="calm" action="idle" />
       </Field>
     </Cam>
   );
@@ -124,10 +124,10 @@ export const S3: React.FC<P> = ({ dur }) => {
     <Cam dur={dur} z0={1} z1={1.06} ox={540} oy={900}>
       <Field flash={f % 80 > 72 ? 0.7 : 0} boltX={160}>
         <Card n={2} t={f}>
-          <g transform="translate(0 20)"><Ban r={110} t={f - 28}><UmbI /></Ban></g>
+          <g transform="translate(-190 20)"><Ban r={120} t={f - 28}><UmbI /></Ban></g>
+          <g transform="translate(190 20)"><Ban r={120} t={f - 52}><g transform="translate(-130 0)"><MetalI /></g></Ban></g>
         </Card>
-        <g transform="translate(0 0)"><Card n={2} t={f}><g transform="translate(250 20)"><Ban r={110} t={f - 52}><g transform="translate(-130 0)"><MetalI /></g></Ban></g></Card></g>
-        <G xc={780} s={0.62} emotion="scared" action="point" />
+        <G xc={780} s={0.5} emotion="scared" action="point" />
       </Field>
     </Cam>
   );
@@ -153,7 +153,7 @@ export const S4: React.FC<P> = ({ dur }) => {
             <circle r={130} fill="none" stroke="#ff4d5a" strokeWidth={16} /><line x1={-90} y1={90} x2={90} y2={-90} stroke="#ff4d5a" strokeWidth={16} strokeLinecap="round" />
           </g>
         </Card>
-        <G xc={540} s={0.7} emotion="scared" action="hug" squat={sq} />
+        <G xc={540} s={0.55} emotion="scared" action="hug" squat={sq} />
       </Field>
     </Cam>
   );
