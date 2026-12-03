@@ -1,0 +1,17 @@
+{
+  "title": "DEUTSCHLAND 2027: FAST JEDER DRITTE EURO AUF PUMP",
+  "quelle": "Bundestag hib 980/2026 vom 27.11.2026: 664 Mrd Gesamtausgaben, knapp 210 Mrd Schulden (Kernhaushalt + Sondervermögen), 41 Mrd Schuldendienst, Merz: 'vertretbar'",
+  "lines": [
+    {"c": "K", "emo": "neutral", "say": "Entschuldigung. Der Bund gibt nächstes Jahr sechshundertvierundsechzig Milliarden aus. Wie viel davon ist geliehen?", "sub": "Der Bund gibt nächstes Jahr 664 Milliarden aus. Wie viel davon ist geliehen?"},
+    {"c": "A", "emo": "bored", "say": "Knapp zweihundertzehn Milliarden.", "sub": "Knapp 210 Milliarden."},
+    {"c": "K", "emo": "shock", "say": "Moment. Fast jeder dritte Euro ist auf Pump?", "sub": "Moment. Fast jeder dritte Euro ist auf Pump?"},
+    {"c": "A", "emo": "smile", "say": "Ein Teil davon heißt Sondervermögen.", "sub": "Ein Teil davon heißt Sondervermögen."},
+    {"c": "K", "emo": "angry", "say": "Das sind Schulden!", "sub": "Das sind Schulden!"},
+    {"c": "A", "emo": "smile", "say": "Das sind Sondervermögen.", "sub": "Das sind Sondervermögen."},
+    {"c": "K", "emo": "shock", "say": "Und allein die Zinsen kosten einundvierzig Milliarden?", "sub": "Und allein die Zinsen kosten 41 Milliarden?"},
+    {"c": "A", "emo": "bored", "say": "Der Kanzler findet das vertretbar.", "sub": "Der Kanzler findet das vertretbar."},
+    {"c": "K", "emo": "angry", "say": "Und wer zahlt das?", "sub": "Und wer zahlt das?"},
+    {"c": "A", "emo": "smile", "say": "Sie. Bitte füllen Sie Formular siebenundzwanzig B aus: Antrag auf Verständnis.", "sub": "Sie. Bitte füllen Sie Formular 27 B aus: Antrag auf Verständnis."},
+    {"c": "K", "emo": "angry", "say": "Findet ihr das fair? Schreibt es in die Kommentare.", "sub": "Findet ihr das fair? Schreibt es in die Kommentare."}
+  ]
+}
