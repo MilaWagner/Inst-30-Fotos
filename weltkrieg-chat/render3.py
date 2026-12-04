@@ -78,6 +78,11 @@ def flag_avatar(code, size=AV):
         cx, cy, R = 82, 22, 14
         pts = [(cx + R * math.sin(math.radians(a)) * (1 if i % 2 == 0 else .42), cy - R * math.cos(math.radians(a)) * (1 if i % 2 == 0 else .42)) for i, a in enumerate(range(0, 360, 36))]
         dd.polygon(pts, fill=G)
+    elif code in ("rom", "sen"):
+        im = Image.new("RGB", (160, 160), (170, 20, 30) if code == "rom" else (92, 44, 120)); dd = ImageDraw.Draw(im)
+        fz = ImageFont.truetype(FD % "Bold", 40); tx = "SPQR" if code == "rom" else "S"
+        if code == "sen": fz = ImageFont.truetype(FD % "Bold", 90)
+        dd.text((80 - fz.getlength(tx) / 2, 80 - fz.size * 0.6), tx, font=fz, fill=(255, 215, 0))
     else:
         im = Image.open(p).convert("RGB")
     im = ImageOps.fit(im, (size, size), centering=(0.5, 0.5))
@@ -345,8 +350,9 @@ def make_frame(tt):
 # ---------- Audio ----------
 SR = 44100
 
+SFXDIR = getattr(M, "SFXDIR", "sfx")
 def load_mp3(name):
-    p = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(TMP, "sfx", name), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True)
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(TMP, SFXDIR, name), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True)
     a = np.frombuffer(p.stdout, dtype=np.float32).astype(np.float64)
     pk = np.max(np.abs(a)) or 1.0
     return a / pk
@@ -363,7 +369,7 @@ def music_track(n):
         pos += L - xf; first = False
     return track
 
-SFX_FOR = {"laugh": ["laugh1.mp3", "laugh2.mp3"], "skull": ["laugh2.mp3", "laugh1.mp3"], "cry": ["sigh.mp3"], "think": ["grunt.mp3"], "neutral": ["grunt.mp3"]}
+SFX_FOR = getattr(M, "SFX_FOR", None) or {"laugh": ["laugh1.mp3", "laugh2.mp3"], "skull": ["laugh2.mp3", "laugh1.mp3"], "cry": ["sigh.mp3"], "think": ["grunt.mp3"], "neutral": ["grunt.mp3"]}
 
 def build_audio():
     n = int(TOTAL * SR); tt = np.arange(n) / SR
@@ -383,7 +389,7 @@ def build_audio():
         i0, i1 = int(ser0 * SR), int(ser1 * SR)
         env[i0:i1] = 0.45
     env *= np.clip(tt / 2.5, 0, 1) * np.clip((TOTAL - tt) / 3.0, 0, 1)
-    if os.path.exists(os.path.join(TMP, "sfx", "music.mp3")):
+    if os.path.exists(os.path.join(TMP, SFXDIR, "music.mp3")):
         out = music_track(n) * 0.20 * env
     else:
         out = pad * env
