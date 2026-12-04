@@ -410,10 +410,23 @@ def build_audio():
             f = files[cnt % len(files)]; cnt += 1
             if f in done: continue
             done.add(f)
-            a = load_mp3(f) * 0.75
+            a = load_mp3(f) * 0.30
             i0 = int((it["react_t"] + 0.30 * k) * SR)
             if i0 >= n: continue
             e = min(n, i0 + len(a)); out[i0:e] += a[:e - i0]
+    # leises Tippen (weiche Tasten-Ticks) waehrend "schreibt..."
+    rng = np.random.default_rng(5)
+    for it in items:
+        if it["kind"] != "m" or "typing_start" not in it: continue
+        t = it["typing_start"] + 0.08
+        while t < it["appear"] - 0.05:
+            i0 = int(t * SR); L = int(0.03 * SR)
+            if i0 + L < n:
+                x = np.arange(L) / SR
+                s_ = rng.standard_normal(L) * np.exp(-x * 180)
+                s_ = np.convolve(s_, np.ones(6) / 6, "same")
+                out[i0:i0 + L] += 0.045 * s_ * (0.7 + 0.6 * rng.random())
+            t += 0.07 + 0.09 * rng.random()
     out = np.clip(out, -0.95, 0.95)
     st = np.stack([out, out], 1)
     pcm = (st * 32767).astype(np.int16)
