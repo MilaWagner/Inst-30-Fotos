@@ -400,15 +400,17 @@ def build_audio():
         if it["kind"] == "s": ping(it["appear"], 330, 0.08)
         elif it["kind"] == "d": ping(it["appear"], 260, 0.06)
     # Reaktions-Sounds (Lachen, Seufzen, Kryxen) im Moment der Reaktion
-    cnt = 0
+    cnt = 0; used = set()
     for it in items:
         if it["kind"] != "m" or not it.get("reacts"): continue
         done = set()
         for k, (name, tot) in enumerate(it["reacts"][:2]):
             files = SFX_FOR.get(name)
             if not files: continue
-            f = files[cnt % len(files)]; cnt += 1
+            f = next((x for x in files if x not in used), None)
+            if f is None: continue
             if f in done: continue
+            used.add(f)
             done.add(f)
             a = load_mp3(f) * 0.30
             i0 = int((it["react_t"] + 0.30 * k) * SR)
