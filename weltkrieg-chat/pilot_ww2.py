@@ -12,7 +12,7 @@ USERS = {
     "PL": ("Polen", (240, 240, 240), "PL", "pl"),
     "GB": ("Großbritannien", (90, 150, 255), "GB", "gb"),
     "FR": ("Frankreich", (110, 140, 255), "FR", "fr"),
-    "SU": ("UdSSR", (255, 120, 90), "SU", "su"),
+    "SU": ("Sowjetunion", (255, 120, 90), "SU", "su"),
 }
 
 S = [

@@ -23,7 +23,7 @@ f_div = ImageFont.truetype(FD % "SemiBold", 27)
 f_head = ImageFont.truetype(FD % "Bold", 34)
 f_ph = ImageFont.truetype(FD % "Regular", 32)
 f_ini = ImageFont.truetype(FD % "Bold", 27)
-f_type = ImageFont.truetype(FD % "Medium", 27)
+f_type = ImageFont.truetype(FD % "Medium", 30)
 f_big = ImageFont.truetype(FD % "Bold", 92)
 f_sub = ImageFont.truetype(FD % "Regular", 38)
 
@@ -34,14 +34,15 @@ BG = (205, 226, 196); HEAD = (7, 94, 84); TXT = (17, 27, 33)
 HEADER_H = 120; FOOT_H = 130
 CHAT_TOP, CHAT_BOT = HEADER_H, H - FOOT_H
 CHAT_H = CHAT_BOT - CHAT_TOP
-COL_L = 330; COL_R = 1590; COL_C = (COL_L + COL_R) // 2
-AV = 68
-F_TEXT = ImageFont.truetype(FD % "Regular", 35)
-F_NAME = ImageFont.truetype(FD % "SemiBold", 27)
-F_TIME = ImageFont.truetype(FD % "Regular", 21)
+COL_L = 250; COL_R = 1670; COL_C = (COL_L + COL_R) // 2
+AV = 84
+F_TEXT = ImageFont.truetype(FD % "Regular", 44)
+F_NAME = ImageFont.truetype(FD % "SemiBold", 32)
+F_TIME = ImageFont.truetype(FD % "Regular", 24)
 F_NOTE = ImageFont.truetype(FD % "Medium", 30)
 F_LAB = ImageFont.truetype(FD % "Bold", 22)
-F_CHIP = ImageFont.truetype(FD % "Medium", 26)
+F_CHIP = ImageFont.truetype(FD % "Medium", 31)
+F_CARD = ImageFont.truetype(FD % "Medium", 38)
 F_GRP = ImageFont.truetype(FD % "SemiBold", 38)
 F_SUB = ImageFont.truetype(FD % "Regular", 25)
 
@@ -70,7 +71,7 @@ def flag_avatar(code, size=AV):
     if key in _FA: return _FA[key]
     p = os.path.join(TMP, "flags", code + ".png")
     if code == "su":
-        im = Image.new("RGB", (320, 160), (204, 0, 0)); dd = ImageDraw.Draw(im); G = (255, 215, 0)
+        im = Image.new("RGB", (160, 160), (204, 0, 0)); dd = ImageDraw.Draw(im); G = (255, 215, 0)
         dd.line((46, 118, 112, 52), fill=G, width=12)
         dd.polygon([(92, 40), (124, 40), (132, 62), (108, 70)], fill=G)
         dd.arc((40, 40, 124, 124), start=100, end=340, fill=G, width=10)
@@ -87,7 +88,7 @@ def flag_avatar(code, size=AV):
     return out
 
 EMO = {}
-def emoji_img(name, size=28):
+def emoji_img(name, size=34):
     if name not in EMO:
         EMO[name] = Image.open(os.path.join(TMP, "emoji", name + ".png")).convert("RGBA").resize((size, size), Image.LANCZOS)
     return EMO[name]
@@ -100,16 +101,16 @@ def react_count(it, tt, i, total):
 def draw_reacts(chat, it, tt, yy):
     if not it.get("reacts") or it.get("bx") is None or tt < it["react_t"]: return
     d = ImageDraw.Draw(chat, "RGBA")
-    widths = [int(52 + f_type.getlength(str(tot)) + 16) for _, tot in it["reacts"]]
+    widths = [int(58 + f_type.getlength(str(tot)) + 18) for _, tot in it["reacts"]]
     total = sum(widths) + 10 * (len(widths) - 1)
     x = it["bx"] + it["bw"] - total - 6; y0 = int(round(yy)) + it["react_y"]
     for i, ((name, tot), w) in enumerate(zip(it["reacts"], widths)):
         c = react_count(it, tt, i, tot)
         if c:
-            d.rounded_rectangle((x, y0 + 3, x + w, y0 + 45), 20, fill=(0, 0, 0, 34))
-            d.rounded_rectangle((x, y0, x + w, y0 + 42), 20, fill=(255, 255, 255, 255), outline=(222, 222, 222, 255), width=2)
+            d.rounded_rectangle((x, y0 + 3, x + w, y0 + 51), 22, fill=(0, 0, 0, 34))
+            d.rounded_rectangle((x, y0, x + w, y0 + 48), 22, fill=(255, 255, 255, 255), outline=(222, 222, 222, 255), width=2)
             chat.alpha_composite(emoji_img(name), (x + 12, y0 + 7))
-            d.text((x + 48, y0 + 6), str(c), font=f_type, fill=(90, 100, 108))
+            d.text((x + 54, y0 + 6), str(c), font=f_type, fill=(90, 100, 108))
         x += w + 10
 
 SERIOUS_KEYS = ("Wannsee", "sechs Millionen", "nichts zu scherzen", "mindestens 70 Millionen")
@@ -123,42 +124,42 @@ def build_item(kind, who, text, reacts=None):
     LAST_META.clear()
     if kind == "m":
         u = USERS[who]; nm, col = u[0], u[1]; fc = u[3] if len(u) > 3 else None
-        lines = wrap(text, F_TEXT, 860); ts = next_time()
+        lines = wrap(text, F_TEXT, 1040); ts = next_time()
         lw = max(F_TEXT.getlength(l) for l in lines); tw = F_TIME.getlength(ts)
-        last = F_TEXT.getlength(lines[-1]); inline = last + 24 + tw <= 860
-        cw = max(lw, F_NAME.getlength(nm), (last + 24 + tw) if inline else tw)
-        bw = int(cw + 44); bh = 12 + 38 + len(lines) * 46 + (0 if inline else 30) + 14
-        bx = COL_L + AV + 20; extra = 32 if reacts else 0; h = bh + extra + 14
+        last = F_TEXT.getlength(lines[-1]); inline = last + 28 + tw <= 1040
+        cw = max(lw, F_NAME.getlength(nm), (last + 28 + tw) if inline else tw)
+        bw = int(cw + 48); bh = 12 + 46 + len(lines) * 56 + (0 if inline else 34) + 14
+        bx = COL_L + AV + 20; extra = 40 if reacts else 0; h = bh + extra + 14
         im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         d.rounded_rectangle((bx, 7, bx + bw, 7 + bh), 22, fill=(0, 0, 0, 36))
         d.rounded_rectangle((bx, 4, bx + bw, 4 + bh), 22, fill=(255, 255, 255, 255))
         d.polygon([(bx - 14, 4), (bx + 16, 4), (bx + 16, 30)], fill=(255, 255, 255, 255))
-        d.text((bx + 22, 4 + 10), nm, font=F_NAME, fill=dark(col))
+        d.text((bx + 24, 4 + 10), nm, font=F_NAME, fill=dark(col))
         for i, ln in enumerate(lines):
-            draw_words(d, bx + 22, 4 + 10 + 38 + i * 46 - 4, ln, F_TEXT, TXT)
-        d.text((bx + bw - 18 - tw, 4 + bh - 34), ts, font=F_TIME, fill=(102, 119, 129))
+            draw_words(d, bx + 24, 4 + 10 + 46 + i * 56 - 4, ln, F_TEXT, TXT)
+        d.text((bx + bw - 18 - tw, 4 + bh - 38), ts, font=F_TIME, fill=(102, 119, 129))
         if fc: im.alpha_composite(flag_avatar(fc, AV), (COL_L, 4))
         LAST_META.update(bx=bx, bw=bw, bh=bh, react_y=4 + bh - 14)
         return im, h
     if kind == "d":
-        tw = F_CHIP.getlength(text); w = int(tw + 48); h = 74
+        tw = F_CHIP.getlength(text); w = int(tw + 56); h = 84
         im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle((COL_C - w // 2, 17, COL_C + w // 2, 63), 14, fill=(0, 0, 0, 30))
-        d.rounded_rectangle((COL_C - w // 2, 14, COL_C + w // 2, 60), 14, fill=(225, 243, 251, 255))
-        d.text((COL_C - tw / 2, 14 + 8), text, font=F_CHIP, fill=(84, 101, 111))
+        d.rounded_rectangle((COL_C - w // 2, 17, COL_C + w // 2, 73), 14, fill=(0, 0, 0, 30))
+        d.rounded_rectangle((COL_C - w // 2, 14, COL_C + w // 2, 70), 14, fill=(225, 243, 251, 255))
+        d.text((COL_C - tw / 2, 14 + 9), text, font=F_CHIP, fill=(84, 101, 111))
         return im, h
     if kind == "s":
         serious = any(k in text for k in SERIOUS_KEYS)
-        lines = wrap(text, F_NOTE, 900); h = 24 + 40 + len(lines) * 42 + 24
-        bw = 1000; bx = COL_C - bw // 2
+        lines = wrap(text, F_CARD, 1120); h = 24 + 46 + len(lines) * 50 + 24
+        bw = 1210; bx = COL_C - bw // 2
         im = Image.new("RGBA", (W, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         fill = (245, 245, 245, 255) if serious else (255, 244, 196, 255)
         lab = "ERINNERUNG" if serious else "FAKT"; labc = (110, 110, 110) if serious else (160, 120, 20)
         d.rounded_rectangle((bx, 9, bx + bw, h - 8), 18, fill=(0, 0, 0, 34))
         d.rounded_rectangle((bx, 6, bx + bw, h - 11), 18, fill=fill)
-        d.text((bx + 28, 6 + 16), lab, font=F_LAB, fill=labc)
+        d.text((bx + 32, 6 + 16), lab, font=F_LAB, fill=labc)
         for i, ln in enumerate(lines):
-            d.text((bx + 28, 6 + 16 + 34 + i * 42), ln, font=F_NOTE, fill=(74, 85, 92))
+            d.text((bx + 32, 6 + 16 + 40 + i * 50), ln, font=F_CARD, fill=(74, 85, 92))
         return im, h
     return None, 0
 
@@ -166,7 +167,7 @@ def build_item(kind, who, text, reacts=None):
 items = []   # dict: kind, who, text, layer, h, y_top, appear, typing_start
 TITLE_T = 1.8 if FAST else 3.2
 t = TITLE_T      # Titelkarte
-y = 28
+y = 0
 for entry in S[:LIMIT]:
     kind, who, text = entry[:3]; reacts = entry[3] if len(entry) > 3 else []
     if kind == "q":
@@ -179,13 +180,13 @@ for entry in S[:LIMIT]:
               bx=LAST_META.get("bx"), bw=LAST_META.get("bw"), bh=LAST_META.get("bh"))
     if kind == "m":
         ty = (0.5 + min(0.8, 0.012 * n)) if FAST else (0.7 + min(1.1, 0.02 * n)); it["typing_start"] = t; t += ty
-        it["appear"] = t; t += (max(1.2, 0.04 * n + 0.6) if FAST else max(1.6, 0.05 * n + 0.9))
+        it["appear"] = t; t += (max(1.8, 0.055 * n + 0.9) if FAST else max(1.6, 0.05 * n + 0.9))
         if reacts: it["react_t"] = t - (0.55 if FAST else 0.9)
     elif kind == "d":
         it["appear"] = t; t += (1.2 if FAST else 2.0)
     else:
         it["appear"] = t; t += (0.9 + 0.045 * n) if FAST else 1.3 + 0.055 * n
-    y += h + 22
+    y += h + 18
     it["bottom"] = y
     items.append(it)
 END_LEN = 4.0 if END_CARD else 0.8
@@ -236,18 +237,19 @@ for sg in segs:
             batches.append(chunk); chunk = []; k = 0
     if chunk: batches.append(chunk)
 targets = []
-prevt = 0.0
-for b in batches:
-    tg = max(0.0, b[-1]["bottom"] - CHAT_H + 10)
-    targets.append((b[0]["appear"], prevt, tg)); prevt = tg
+prevt = None
+for it in [i for i in items if i["kind"] != "q"]:
+    tg = it["bottom"] - CHAT_H + 10
+    if prevt is None: prevt = tg
+    targets.append((it["appear"], prevt, tg)); prevt = tg
 print("Batches:", [len(b) for b in batches], flush=True)
 import bisect
 app_times = [a for a, _, _ in targets]
 def offset(tt):
     i = bisect.bisect_right(app_times, tt) - 1
-    if i < 0: return 0.0
+    if i < 0: return targets[0][2] if targets else 0.0
     a, p, g = targets[i]
-    return p + (g - p) * ease((tt - a) / 0.35)
+    return p + (g - p) * ease((tt - a) / 0.5)
 
 # ---------- statische Basis ----------
 def wallpaper():
