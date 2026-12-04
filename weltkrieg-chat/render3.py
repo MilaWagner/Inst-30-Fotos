@@ -273,6 +273,9 @@ def wallpaper():
     return im
 
 MEMBERS = ", ".join(u[0] for u in USERS.values()) + ", Du"
+_mx = COL_R - 90 - (COL_L + 146)
+while F_SUB.getlength(MEMBERS) > _mx:
+    MEMBERS = MEMBERS.rsplit(", ", 2)[0] + ", … Du" if ", … Du" not in MEMBERS else MEMBERS.replace(", … Du", "").rsplit(", ", 1)[0] + ", … Du"
 def base_frame():
     im = wallpaper(); d = ImageDraw.Draw(im, "RGBA")
     d.rectangle((0, 0, W, HEADER_H), fill=HEAD)
@@ -357,8 +360,11 @@ def load_mp3(name):
     pk = np.max(np.abs(a)) or 1.0
     return a / pk
 
+MUSIC = getattr(M, "MUSIC", ["music.mp3"])
 def music_track(n):
-    m = load_mp3("music.mp3"); L = len(m); xf = int(0.5 * SR)
+    ms = [load_mp3(x) for x in MUSIC]; xf = int(1.5 * SR)
+    m = np.concatenate([np.concatenate([x[:-xf], x[-xf:]]) for x in ms]) if len(ms) > 1 else ms[0]
+    L = len(m)
     track = np.zeros(n); pos = 0; first = True
     while pos < n:
         seg = m.copy()
@@ -420,7 +426,8 @@ def build_audio():
             if f in done: continue
             used.add(f)
             done.add(f)
-            a = load_mp3(f) * 0.30
+            a = load_mp3(f)[:int(3.6 * SR)] * 0.30
+            a[-int(0.4 * SR):] *= np.linspace(1, 0, min(len(a), int(0.4 * SR)))[-len(a[-int(0.4 * SR):]):]
             i0 = int((it["react_t"] + 0.30 * k) * SR)
             if i0 >= n: continue
             e = min(n, i0 + len(a)); out[i0:e] += a[:e - i0]
