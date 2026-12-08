@@ -502,7 +502,7 @@ export const N2: React.FC<P> = ({ dur }) => {
       <Building gas={gas} f={f} />
       <Svg>
         <rect x={120} y={190} width={840} height={120} rx={30} fill="#16120f" stroke="#d7f04a" strokeWidth={7} opacity={0.94} />
-        <text x={540} y={272} textAnchor="middle" fontFamily={FONT} fontSize={62} fill="#d7f04a" fontWeight={900}>ХЛОР ТЯЖЕЛЕЕ ВОЗДУХА</text>
+        <text x={540} y={272} textAnchor="middle" fontFamily={FONT} fontSize={50} fill="#d7f04a" fontWeight={900}>ХЛОР ТЯЖЕЛЕЕ ВОЗДУХА</text>
       </Svg>
     </Cam>
   );
