@@ -416,7 +416,7 @@ export const C9: React.FC<P> = ({ dur }) => {
   );
 };
 
-// ---------- 10. во второй части ----------
+// ---------- 10. в следующем видео ----------
 export const C10: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
   const ang = lerp(f, [0, dur], [10, 55]);
@@ -432,10 +432,10 @@ export const C10: React.FC<P> = ({ dur }) => {
           <g transform={`translate(540 470) scale(${pulse}) translate(-540 -470)`}>
             <rect x={90} y={350} width={900} height={240} rx={40} fill="#16120f" stroke="#d7f04a" strokeWidth={8} opacity={0.94} />
             <text x={540} y={448} textAnchor="middle" fontFamily={FONT} fontSize={70} fill="#d7f04a" fontWeight={900}>
-              ВО ВТОРОЙ ЧАСТИ:
+              В СЛЕДУЮЩЕМ ВИДЕО:
             </text>
             <text x={540} y={535} textAnchor="middle" fontFamily={FONT} fontSize={54} fill="#fff" fontWeight={900}>
-              ВЫЙТИ ВСЁ-ТАКИ ПРИДЁТСЯ
+              ПРОПАЛА СВЯЗЬ
             </text>
           </g>
         </Pop>
@@ -492,7 +492,7 @@ export const C11: React.FC<P> = ({ dur }) => {
 };
 
 export const ORDER: React.FC<P>[] = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11];
-export const ANCHORS = ["Над", "Не", "Сначала", "Закрой", "Щели", "Выключи", "Уйди", "Набери", "Мокрую", "Во", "Перешли"];
+export const ANCHORS = ["Над", "Не", "Сначала", "Закрой", "Щели", "Выключи", "Уйди", "Набери", "Мокрую", "В", "Перешли"];
 
 export const makeEvents = (T: (i: number) => number): { f: string; t: number; vol: number }[] => [
   { f: "braamdark", t: 0, vol: 0.7 },
