@@ -37,9 +37,10 @@ export const Cover: React.FC = () => (
     <g transform="translate(120 1190)">
       <Hero emotion="shock" action="panic" look={HERO} scale={0.9} />
     </g>
-    <text x={540} y={430} textAnchor="middle" fontSize={170} fill="#fff" stroke="#16120f" strokeWidth={26} {...stroke}>НЕ БЕГИ</text>
-    <text x={540} y={600} textAnchor="middle" fontSize={146} fill="#ff3d5e" stroke="#16120f" strokeWidth={26} {...stroke}>К ВЫХОДУ!</text>
-    <rect x={60} y={690} width={960} height={96} rx={24} fill="#16120f" opacity={0.9} />
-    <text x={540} y={758} textAnchor="middle" fontSize={50} fill="#d7f04a" {...stroke}>ЖЁЛТОЕ ОБЛАКО НАД РАЙОНОМ</text>
+    <rect x={40} y={190} width={1000} height={760} rx={50} fill="#16120f" opacity={0.55} />
+    <text x={540} y={330} textAnchor="middle" fontSize={122} fill="#fff" stroke="#16120f" strokeWidth={22} {...stroke}>НАД РАЙОНОМ</text>
+    <text x={540} y={462} textAnchor="middle" fontSize={98} fill="#d7f04a" stroke="#16120f" strokeWidth={22} {...stroke}>ЖЁЛТОЕ ОБЛАКО.</text>
+    <text x={540} y={680} textAnchor="middle" fontSize={190} fill="#ff3d5e" stroke="#16120f" strokeWidth={26} {...stroke}>НЕ БЕГИ</text>
+    <text x={540} y={880} textAnchor="middle" fontSize={160} fill="#ff3d5e" stroke="#16120f" strokeWidth={26} {...stroke}>К ВЫХОДУ</text>
   </Svg>
 );

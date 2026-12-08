@@ -17,7 +17,7 @@ const HERO: Look = {
   beard: "#9a4421",
 };
 
-const GROUND = 1240;
+const GROUND = 1180;
 const G: React.FC<{ xc: number; s?: number; emotion?: Emotion; action?: Action; flip?: boolean; dy?: number }> = ({
   xc,
   s = 0.85,
@@ -178,7 +178,7 @@ export const C1: React.FC<P> = ({ dur }) => {
           ))}
         </Svg>
         <Svg>
-          <G xc={300} s={0.8} emotion={t < 0.4 ? "calm" : "shock"} action="point" />
+          <G xc={lerp(f, [0, 30], [110, 300])} s={0.8} emotion={t < 0.4 ? "calm" : "shock"} action={f < 30 ? "march" : "point"} />
         </Svg>
       </Cam>
     </>
@@ -230,7 +230,7 @@ export const C3: React.FC<P> = ({ dur }) => {
         </g>
       </Room>
       <Svg>
-        <G xc={270} s={0.85} emotion="determined" action="point" />
+        <G xc={lerp(f, [0, 22], [90, 270])} s={0.85} emotion="determined" action={f < 22 ? "march" : "point"} />
       </Svg>
     </Cam>
   );
@@ -311,7 +311,7 @@ export const C6: React.FC<P> = ({ dur }) => {
         </g>
       </Room>
       <Svg>
-        <G xc={330} s={0.85} emotion="determined" action="point" />
+        <G xc={lerp(f, [0, 18], [110, 330])} s={0.85} emotion="determined" action={f < 18 ? "march" : "point"} />
       </Svg>
     </Cam>
   );
@@ -416,40 +416,42 @@ export const C9: React.FC<P> = ({ dur }) => {
   );
 };
 
-// ---------- 10. часть 2 ----------
+// ---------- 10. во второй части ----------
 export const C10: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
   const ang = lerp(f, [0, dur], [10, 55]);
-  const pulse = 1 + Math.sin(f / 4) * 0.025;
+  const pulse = 1 + Math.sin(f / 4) * 0.02;
   return (
-    <Cam dur={dur} z0={1} z1={1.07} oy={800}>
+    <Cam dur={dur} z0={1} z1={1.06} oy={800}>
       <Room glow={0.2}>
         <Door x={620} y={640} angle={ang} light={Math.min(1, f / 60)} />
         {Array.from({ length: 6 }).map((_, i) => (
           <ellipse key={i} cx={680 + i * 60 + Math.sin(f / 20 + i) * 20} cy={1215} rx={120} ry={20} fill="#d7f04a" opacity={0.28} />
         ))}
-        <g transform={`translate(540 450) scale(${pulse}) translate(-540 -450)`}>
-          <rect x={90} y={340} width={900} height={230} rx={40} fill="#16120f" stroke="#d7f04a" strokeWidth={8} opacity={0.92} />
-          <text x={540} y={450} textAnchor="middle" fontFamily={FONT} fontSize={88} fill="#d7f04a" fontWeight={900}>
-            ЧАСТЬ 2 — СКОРО
-          </text>
-          <text x={540} y={525} textAnchor="middle" fontFamily={FONT} fontSize={44} fill="#fff" fontWeight={900}>
-            ЕСЛИ ВЫЙТИ ПРИДЁТСЯ
-          </text>
-        </g>
+        <Pop at={2} ox={540} oy={470}>
+          <g transform={`translate(540 470) scale(${pulse}) translate(-540 -470)`}>
+            <rect x={90} y={350} width={900} height={240} rx={40} fill="#16120f" stroke="#d7f04a" strokeWidth={8} opacity={0.94} />
+            <text x={540} y={448} textAnchor="middle" fontFamily={FONT} fontSize={70} fill="#d7f04a" fontWeight={900}>
+              ВО ВТОРОЙ ЧАСТИ:
+            </text>
+            <text x={540} y={535} textAnchor="middle" fontFamily={FONT} fontSize={54} fill="#fff" fontWeight={900}>
+              ВЫЙТИ ВСЁ-ТАКИ ПРИДЁТСЯ
+            </text>
+          </g>
+        </Pop>
       </Room>
       <Svg>
-        <G xc={330} s={0.85} emotion="scared" action="idle" />
+        <G xc={330} s={0.8} emotion="scared" action="panic" />
       </Svg>
     </Cam>
   );
 };
 
-// ---------- 11. перешли ----------
+// ---------- 11. перешли, подпишись ----------
 export const C11: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
-  const fly = lerp(f, [20, 70], [0, 1]);
-  const pulse = 1 + Math.sin(f / 4) * 0.04;
+  const pulse = 1 + Math.sin(f / 4) * 0.03;
+  const bell = Math.sin(f / 3) * 12;
   return (
     <Cam dur={dur} z0={1} z1={1.05} oy={800}>
       <Svg>
@@ -460,30 +462,30 @@ export const C11: React.FC<P> = ({ dur }) => {
           </linearGradient>
         </defs>
         <rect width={W} height={H} fill="url(#bg11)" />
-        <g transform="translate(470 330)">
-          <rect width={430} height={880} rx={50} fill="#101014" stroke="#d7f04a" strokeWidth={10} />
-          <rect x={22} y={60} width={386} height={760} rx={24} fill="#e9eef0" />
-          <Pop at={4} ox={60} oy={160}>
-            <rect x={40} y={110} width={290} height={90} rx={24} fill="#fff" stroke={INK} strokeWidth={4} />
-            <text x={60} y={165} fontFamily={FONT} fontSize={30} fill={INK}>Что делать, если</text>
-          </Pop>
-          <Pop at={14} ox={380} oy={300}>
-            <rect x={110} y={250} width={280} height={90} rx={24} fill="#6ee08a" stroke={INK} strokeWidth={4} />
-            <text x={130} y={305} fontFamily={FONT} fontSize={30} fill={INK}>облако? Смотри.</text>
-          </Pop>
-          <g transform={`translate(215 650) scale(${pulse}) translate(-215 -650)`}>
-            <rect x={40} y={590} width={350} height={120} rx={60} fill="#d7f04a" stroke={INK} strokeWidth={6} />
-            <text x={215} y={668} textAnchor="middle" fontFamily={FONT} fontSize={44} fill={INK}>
-              ПЕРЕСЛАТЬ ➤
+        <rect x={0} y={1248} width={W} height={H - 1248} fill="#0b1211" />
+        <Pop at={4} ox={540} oy={420}>
+          <g transform={`translate(540 420) scale(${pulse}) translate(-540 -420)`}>
+            <rect x={90} y={340} width={900} height={160} rx={44} fill="#d7f04a" stroke={INK} strokeWidth={8} />
+            <text x={540} y={450} textAnchor="middle" fontFamily={FONT} fontSize={100} fill={INK} fontWeight={900}>
+              ПЕРЕШЛИ
             </text>
           </g>
-        </g>
-        <g transform={`translate(${520 + fly * 380} ${300 - fly * 160}) rotate(${-20 + fly * 20})`} opacity={fly > 0 ? 1 - fly * 0.4 : 0}>
-          <path d="M 0 0 L 110 -34 L 56 42 L 40 8 Z" fill="#fff" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-        </g>
+        </Pop>
+        <Pop at={44} ox={540} oy={600}>
+          <g transform={`translate(540 600) scale(${pulse}) translate(-540 -600)`}>
+            <rect x={90} y={520} width={900} height={160} rx={44} fill="#ff3d5e" stroke={INK} strokeWidth={8} />
+            <text x={500} y={625} textAnchor="middle" fontFamily={FONT} fontSize={84} fill="#fff" fontWeight={900}>
+              ПОДПИШИСЬ
+            </text>
+            <g transform={`translate(918 600) rotate(${bell})`}>
+              <path d="M -26 14 Q -26 -34 0 -38 Q 26 -34 26 14 L 36 28 L -36 28 Z" fill="#ffe066" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+              <circle cx={0} cy={38} r={9} fill="#ffe066" stroke={INK} strokeWidth={4} />
+            </g>
+          </g>
+        </Pop>
       </Svg>
       <Svg>
-        <G xc={210} s={0.8} emotion="relieved" action="wave" />
+        <G xc={540} s={0.78} emotion="calm" action="wave" />
       </Svg>
     </Cam>
   );
@@ -513,4 +515,6 @@ export const makeEvents = (T: (i: number) => number): { f: string; t: number; vo
   { f: "braam", t: T(9), vol: 0.5 },
   { f: "ding", t: T(10) + 0.2, vol: 0.6 },
   { f: "chime", t: T(10) + 0.5, vol: 0.5 },
+  { f: "pop", t: T(10) + 0.2, vol: 0.4 },
+  { f: "ding", t: T(10) + 1.4, vol: 0.5 },
 ];

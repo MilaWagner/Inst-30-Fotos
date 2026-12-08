@@ -170,7 +170,7 @@ export const Hero: React.FC<{
           <stop offset="1" stopColor="#262833" />
         </linearGradient>
         <radialGradient id={`skin${id}`} cx="0.38" cy="0.32" r="0.8">
-          <stop offset="0" stopColor="#fff2e0" stopOpacity={0.55} />
+          <stop offset="0" stopColor="#fbe3c8" />
           <stop offset="0.35" stopColor={look.skin} />
           <stop offset="1" stopColor={look.skinShade} />
         </radialGradient>

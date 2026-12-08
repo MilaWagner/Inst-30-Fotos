@@ -24,7 +24,7 @@ export const Cam: React.FC<{
   const tx = px * t;
   const ty = py * t;
   // удар при смене сцены
-  const punch = interpolate(f, [0, 7], [1.07, 1], { ...clamp, easing: out });
+  const punch = interpolate(f, [0, 7], [1.03, 1], { ...clamp, easing: out });
   return (
     <div
       style={{
