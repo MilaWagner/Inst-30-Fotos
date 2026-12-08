@@ -25,7 +25,8 @@ TEXT = ("Ты до сих пор платишь за свет по Grundversorgu
         "И ещё: если поставщик поднял цену, у тебя есть право расторгнуть договор. "
         "Не хочешь разбираться сама? Напиши мне слово ЧЕК и пришли фото счёта. "
         "Я бесплатно посчитаю, можно ли платить меньше.")
-TEXT_VOICE = TEXT.replace("ЧЕК", "чек").replace(" — ", " - ")
+TEXT_VOICE = (TEXT.replace("ЧЕК", "чек").replace(" — ", " - ")
+              .replace("Grundversorgung", "Грундферзо́ргунг").replace("Verbraucherzentrale", "Фербра́ухерцентра́ле"))  # вариант B: кириллица с ударениями
 
 RED = (196, 72, 62)
 def bill_layer(lt, mark=True):
@@ -86,7 +87,7 @@ def gemini_voice(path):
     return path
 
 def make():
-    a = gemini_voice(SP + f"audio/olga_strom_{VOICE}.wav")
+    a = gemini_voice(SP + f"audio/olga_strom_{VOICE}_B.wav")
     O.WORDS = O.whisper_words(a, a.replace(".wav", "_words.json"))
     return StromVideo(0, TEXT, a, SCENES, OUT + "olga_strom.mp4")
 
