@@ -520,7 +520,7 @@ export const F6: React.FC<P> = ({ dur }) => {
   const beacon = Math.floor(f / 4) % 2;
   return (
     <Cam dur={dur} z0={1} z1={1.08} ox={540} oy={1000}>
-      <Bg sunrise={sun} scroll={f * 4} />
+      <Bg sunrise={sun} />
       <Svg>
         <Car x={880} s={0.72} />
         <G xc={560} s={0.84} emotion="relieved" action="wave" />

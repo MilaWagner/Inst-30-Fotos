@@ -1,5 +1,7 @@
 import React from "react";
-import { interpolate, useCurrentFrame, spring } from "remotion";
+import { interpolate, useCurrentFrame, spring as rawSpring } from "remotion";
+// scale(0) глючит в headless-chrome (кадр «плитками») — не даём масштабу уйти в ноль
+const spring = (o: Parameters<typeof rawSpring>[0]) => Math.max(0.001, rawSpring(o));
 import { Hero, Action, Emotion, Look } from "./Hero3";
 import { Cam, Svg, FONT, out, clamp } from "./Common";
 
