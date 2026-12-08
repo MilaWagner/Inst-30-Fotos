@@ -437,16 +437,16 @@ export const S7: React.FC<{ dur: number }> = ({ dur }) => {
         </defs>
         <rect width={W} height={H} fill="url(#g7)" />
         {Array.from({ length: 24 }).map((_, i) => <circle key={i} cx={(i * 337) % W} cy={((i * 211) % 900) + 100} r={2 + (i % 3)} fill="#fff" opacity={0.3 + 0.4 * Math.abs(Math.sin(f / 12 + i))} />)}
-        <g transform={`translate(540 560) scale(${0.6 + a * 0.4})`}>
+        <g transform={`translate(540 400) scale(${0.6 + a * 0.4})`}>
           <rect x={-420} y={-120} width={840} height={260} rx={40} fill="#4cd37b" stroke={INK} strokeWidth={8} />
           <text y={-24} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>ПЕРЕШЛИ ТОМУ,</text>
           <text y={70} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>КТО ЖИВЁТ У ЛЕСА</text>
         </g>
-        <g transform={`translate(540 ${880 + sh}) scale(${b})`} opacity={b > 0 ? 1 : 0}>
+        <g transform={`translate(540 ${640 + sh}) scale(${b})`} opacity={b > 0 ? 1 : 0}>
           <rect x={-330} y={-80} width={660} height={160} rx={34} fill="#ff4d4d" stroke={INK} strokeWidth={8} />
           <text y={26} textAnchor="middle" fontFamily={FONT} fontSize={84} fill="#fff">ПОДПИШИСЬ</text>
         </g>
-        <G xc={540} s={0.8} ground={1250} emotion="relieved" action="wave" />
+        <G xc={540} s={0.75} ground={1330} emotion="relieved" action="wave" />
       </Svg>
     </Cam>
   );
