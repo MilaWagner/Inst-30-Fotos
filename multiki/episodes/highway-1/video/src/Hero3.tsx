@@ -49,36 +49,59 @@ void NS;
 
 type Pose = { aL: number; eL: number; aR: number; eR: number; lL: number; kL: number; lR: number; kR: number; bob: number; tilt: number; lean: number };
 
-const pose = (action: Action, f: number): Pose => {
+const pose0 = (action: Action, f: number): Pose => {
   const s = Math.sin;
-  const base: Pose = { aL: 7 + s(f / 17) * 3, eL: 8, aR: 7 + s(f / 19) * 3, eR: 8, lL: 0, kL: 0, lR: 0, kR: 0, bob: s(f / 11) * 3, tilt: s(f / 23) * 2, lean: 0 };
+  const base: Pose = { aL: 7 + s(f / 17) * 3, eL: 8, aR: 7 + s(f / 19) * 3, eR: 8, lL: 0, kL: 0, lR: 0, kR: 0, bob: s(f / 14) * 2.5, tilt: s(f / 29) * 1.6, lean: 0 };
   switch (action) {
     case "march": {
-      const p = f / 5;
-      return { aL: 20 + s(p) * 24, eL: 55 + s(p) * 30, aR: 20 - s(p) * 24, eR: 55 - s(p) * 30, lL: Math.max(0, s(p)) * 26, kL: Math.max(0, s(p)) * 55, lR: Math.max(0, -s(p)) * 26, kR: Math.max(0, -s(p)) * 55, bob: -Math.abs(s(p)) * 14, tilt: s(p) * 3, lean: 3 };
+      const p = f / 6;
+      return { aL: 20 + s(p) * 22, eL: 55 + s(p - 0.6) * 26, aR: 20 - s(p) * 22, eR: 55 - s(p - 0.6) * 26, lL: Math.max(0, s(p)) * 26, kL: Math.max(0, s(p)) * 55, lR: Math.max(0, -s(p)) * 26, kR: Math.max(0, -s(p)) * 55, bob: -Math.abs(s(p)) * 11, tilt: s(p - 0.9) * 2, lean: 3 };
     }
     case "panic":
-      return { aL: 120 + s(f * 0.9) * 34, eL: 30 + s(f * 1.3) * 26, aR: 120 - s(f * 0.9 + 1) * 34, eR: 30 + s(f * 1.1) * 26, lL: s(f * 0.7) * 6, kL: 0, lR: -s(f * 0.7) * 6, kR: 0, bob: s(f * 1.7) * 6, tilt: s(f * 0.8) * 5, lean: s(f * 0.5) * 3 };
+      return { aL: 118 + s(f * 0.32) * 24, eL: 34 + s(f * 0.4 - 0.7) * 20, aR: 118 - s(f * 0.32 + 1) * 24, eR: 34 + s(f * 0.36 - 0.7) * 20, lL: s(f * 0.28) * 5, kL: 0, lR: -s(f * 0.28) * 5, kR: 0, bob: s(f * 0.45) * 4, tilt: s(f * 0.26) * 3, lean: s(f * 0.2) * 2.5 };
     case "point":
-      return { ...base, aR: 92 + s(f / 9) * 4, eR: 4, bob: s(f / 11) * 2, lean: -3 };
+      return { ...base, aR: 92 + s(f / 11) * 3, eR: 4, bob: s(f / 14) * 2, lean: -3 };
     case "phone":
-      return { ...base, aL: 38 + s(f / 14) * 3, eL: 120, bob: s(f / 12) * 2 };
+      return { ...base, aL: 38 + s(f / 16) * 2.5, eL: 120, bob: s(f / 14) * 2 };
     case "hug":
-      return { aL: 38, eL: 128, aR: 38, eR: 128, lL: 0, kL: 0, lR: 0, kR: 0, bob: s(f * 2.1) * 3, tilt: s(f * 2.4) * 3, lean: 2 };
+      return { aL: 38, eL: 128, aR: 38, eR: 128, lL: 0, kL: 0, lR: 0, kR: 0, bob: s(f / 12) * 2.2, tilt: s(f / 19) * 2, lean: 2 };
     case "wipe":
-      return { ...base, aR: 120, eR: 118 + s(f / 3) * 12, bob: s(f / 9) * 4 };
+      return { ...base, aR: 120, eR: 118 + s(f / 5) * 10, bob: s(f / 12) * 3 };
     case "wave":
-      return { ...base, aR: 145 + s(f / 3) * 22, eR: 40 + s(f / 3) * 25 };
+      return { ...base, aR: 145 + s(f / 5) * 15, eR: 40 + s(f / 5) * 20 };
     case "press":
-      return { ...base, aR: 62 + Math.max(0, s(f / 6)) * 8, eR: 28 - Math.max(0, s(f / 6)) * 10, lean: -2 };
+      return { ...base, aR: 62 + Math.max(0, s(f / 8)) * 7, eR: 28 - Math.max(0, s(f / 8)) * 8, lean: -2 };
     case "knock": {
-      const hit = Math.max(0, s(f / 4));
-      return { ...base, aR: 80 - hit * 14, eR: 70 + hit * 40, lean: -4 };
+      const hit = Math.max(0, s(f / 5));
+      return { ...base, aR: 80 - hit * 10, eR: 70 + hit * 26, lean: -4 };
     }
     default:
       return base;
   }
 };
+
+// follow-through: предплечья отстают от плеч, голова от корпуса; смена действия — плавный переход
+const smooth = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+const poseSmooth = (action: Action, f: number, prev?: Action, switchAt = 0): Pose => {
+  const cur = pose0(action, f);
+  if (!prev || prev === action) return cur;
+  const k = smooth((f - switchAt) / 10);
+  if (k >= 1) return cur;
+  const a = pose0(prev, f);
+  const m = (x: number, y: number) => x + (y - x) * k;
+  return { aL: m(a.aL, cur.aL), eL: m(a.eL, cur.eL), aR: m(a.aR, cur.aR), eR: m(a.eR, cur.eR), lL: m(a.lL, cur.lL), kL: m(a.kL, cur.kL), lR: m(a.lR, cur.lR), kR: m(a.kR, cur.kR), bob: m(a.bob, cur.bob), tilt: m(a.tilt, cur.tilt), lean: m(a.lean, cur.lean) };
+};
+const pose = (action: Action, f: number, prev?: Action, switchAt = 0): Pose => {
+  const P = poseSmooth(action, f, prev, switchAt);
+  const Pl = poseSmooth(action, f - 3, prev, switchAt);
+  const Ph = poseSmooth(action, f - 5, prev, switchAt);
+  return { ...P, eL: Pl.eL, eR: Pl.eR, kL: Pl.kL, kR: Pl.kR, tilt: Ph.tilt };
+};
+export const headRot = (emotion: Emotion, action: Action, f: number, prev?: Action, switchAt = 0) => {
+  const tremble = emotion === "scared" || emotion === "shock" ? Math.sin(f / 9) * 0.6 : 0;
+  return pose(action, f, prev, switchAt).tilt + tremble;
+};
+export const rigPose = pose;
 
 const talkingNow = (t: number) => {
   const ws = (timings as any).words as { s: number; e: number }[];
@@ -107,11 +130,13 @@ export const Hero: React.FC<{
   tint?: string;
   flip?: boolean;
   speak?: boolean;
-}> = ({ emotion = "calm", action = "idle", look = GENA, x = 0, y = 0, scale = 1, body = true, tint, flip, speak = false }) => {
+  prev?: Action;
+  switchAt?: number;
+}> = ({ emotion = "calm", action = "idle", look = GENA, x = 0, y = 0, scale = 1, body = true, tint, flip, speak = false, prev, switchAt = 0 }) => {
   const f = useCurrentFrame();
   const start = React.useContext(SceneStart);
   const id = useId().replace(/:/g, "");
-  const P = pose(action, f);
+  const P = pose(action, f, prev, switchAt);
   const talking = speak && talkingNow((start + f) / 30);
   const mouthOpen = talking ? 0.2 + Math.abs(Math.sin(f * 0.7)) * 0.35 : 0;
   const blink = f % 92 > 87;
@@ -120,7 +145,7 @@ export const Hero: React.FC<{
   const eyeR = big ? 29 : 23;
   const pupil = emotion === "shock" ? 6 : big ? 9 : 11;
   const lookX = Math.sin(f / 31) * 5;
-  const tremble = emotion === "scared" || emotion === "shock" ? Math.sin(f * 1.9) * 2.2 : 0;
+  const tremble = emotion === "scared" || emotion === "shock" ? Math.sin(f / 9) * 0.6 : 0;
 
   const brow = (side: -1 | 1) => {
     const bx = 200 + side * 62;

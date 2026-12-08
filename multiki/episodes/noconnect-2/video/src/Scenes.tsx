@@ -40,8 +40,8 @@ const usePop = () => {
   return (f0: number) => (f < f0 ? 0 : spring({ frame: f - f0, fps: FPS, config: { damping: 12, mass: 0.5 } }));
 };
 
-const G: React.FC<{ xc: number; s?: number; ground?: number; look?: Look; emotion?: any; action?: any; flip?: boolean; speak?: boolean }> = ({ xc, s = 0.9, ground = GROUND, look = MAN, emotion = "calm", action = "idle", flip, speak = look === MAN }) => (
-  <Hero emotion={emotion} action={action} look={look} x={xc - 200 * s} y={ground - 728 * s + 8} scale={s} flip={flip} speak={speak} />
+const G: React.FC<{ xc: number; s?: number; ground?: number; look?: Look; emotion?: any; action?: any; flip?: boolean; speak?: boolean; prev?: any; switchAt?: number }> = ({ xc, s = 0.9, ground = GROUND, look = MAN, emotion = "calm", action = "idle", flip, speak = look === MAN, prev, switchAt }) => (
+  <Hero emotion={emotion} action={action} look={look} x={xc - 200 * s} y={ground - 728 * s + 8} scale={s} flip={flip} speak={speak} prev={prev} switchAt={switchAt} />
 );
 
 // ---------- прогресс «5 дел» ----------
@@ -135,7 +135,7 @@ export const S1: React.FC<{ dur: number }> = ({ dur }) => {
           <rect x={-60} y={150} width={120} height={36} rx={8} fill="none" stroke="#fff" strokeWidth={5} />
           <rect x={-54} y={156} width={28} height={24} fill="#ff4d4d" />
         </g>
-        <G xc={mx} s={0.95} emotion={f < 26 ? "calm" : "scared"} action={f < 26 ? "march" : "phone"} />
+        <G xc={mx} s={0.95} emotion={f < 26 ? "calm" : "scared"} action={f < 26 ? "march" : "phone"} prev="march" switchAt={26} />
         <rect width={W} height={H} fill="#02030c" opacity={Math.max(0, dk - 0.15) * 0.55} />
       </Svg>
       <Progress step={0} />
@@ -202,7 +202,7 @@ export const S2: React.FC<{ dur: number }> = ({ dur }) => {
           );
         })}
         <ellipse cx={754} cy={730 + drip * 0.2} rx={0} ry={0} fill="#8fd4ff" />
-        <G xc={interpolate(f, [0, 22], [-200, 215], { ...clamp, easing: out })} s={0.85} emotion="determined" action={f < 24 ? "march" : "point"} />
+        <G xc={interpolate(f, [0, 22], [-200, 215], { ...clamp, easing: out })} s={0.85} emotion="determined" action={f < 24 ? "march" : "point"} prev="march" switchAt={24} />
       </Svg>
       <Progress step={1} />
     </Cam>
@@ -312,7 +312,7 @@ export const S4: React.FC<{ dur: number }> = ({ dur }) => {
             <path d="M 0 -18 V -4" stroke="#666" strokeWidth={4} strokeLinecap="round" />
           </g>
         </g>
-        <G xc={interpolate(f, [0, 20], [-180, 215], { ...clamp, easing: out })} s={0.85} emotion="calm" action={f < 22 ? "march" : "point"} />
+        <G xc={interpolate(f, [0, 20], [-180, 215], { ...clamp, easing: out })} s={0.85} emotion="calm" action={f < 22 ? "march" : "point"} prev="march" switchAt={22} />
       </Svg>
       <Progress step={3} />
     </Cam>
@@ -353,7 +353,7 @@ export const S5: React.FC<{ dur: number }> = ({ dur }) => {
           <text x={120} y={-52} textAnchor="middle" fontFamily={FONT} fontSize={34} fill={INK}>12</text>
         </g>
         {kn.map((p, i) => p > 0.05 && f < knocks[i] + 20 ? <Bubble key={i} x={520 + i * 14} y={470 - i * 46} t="ТУК" sc={p} col="#ffd166" /> : null)}
-        <G xc={400} s={0.9} emotion={joy ? "relieved" : "calm"} action={f < at(T("соседям") + 0.4) ? "knock" : "idle"} />
+        <G xc={400} s={0.9} emotion={joy ? "relieved" : "calm"} action={f < at(T("соседям") + 0.4) ? "knock" : "idle"} prev="knock" switchAt={at(T("соседям") + 0.4)} />
         {neigh > 0.02 && (
           <g opacity={Math.min(1, neigh * 1.4)}>
             <G xc={720 + (1 - neigh) * 60} s={0.9} look={NEI} emotion={joy ? "relieved" : "calm"} action={joy ? "wave" : "idle"} flip />
