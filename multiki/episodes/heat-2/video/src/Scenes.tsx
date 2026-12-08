@@ -3,22 +3,24 @@ import { interpolate, useCurrentFrame } from "remotion";
 import { Hero, Action, Emotion, Look } from "./Hero3";
 import { Cam, Svg, W, H, INK, FONT, clamp, out } from "./Common";
 
-export const HUD_LABEL = "ОБЛАКО";
-export const HUD_COLOR = "#d7f04a";
-export const VIG = (p: number) => `rgba(50,50,0,${p})`;
+export const HUD_LABEL = "ОТОПЛЕНИЕ";
+export const HUD_COLOR = "#5ee7ff";
+export const VIG = (p: number) => `rgba(8,20,50,${p})`;
 
+// новый герой: парень в кепке и очках, оранжевый пуховик
 const HERO: Look = {
-  skin: "#f0c3a0",
-  skinShade: "#d19b75",
-  hair: "#b5532a",
-  top: "#2f9e8f",
-  topDark: "#1f6d63",
-  pants: "#3a3f55",
-  beard: "#9a4421",
+  skin: "#e2b08a",
+  skinShade: "#bf8b64",
+  hair: "#2b2230",
+  top: "#f08a2e",
+  topDark: "#b55f14",
+  pants: "#2d3550",
+  glasses: true,
+  cap: "#3a6fd8",
 };
 
 const GROUND = 1240;
-const G: React.FC<{ xc: number; s?: number; emotion?: Emotion; action?: Action; flip?: boolean; dy?: number }> = ({
+export const G: React.FC<{ xc: number; s?: number; emotion?: Emotion; action?: Action; flip?: boolean; dy?: number }> = ({
   xc,
   s = 0.85,
   emotion = "calm",
@@ -27,7 +29,6 @@ const G: React.FC<{ xc: number; s?: number; emotion?: Emotion; action?: Action; 
   dy = 0,
 }) => <Hero emotion={emotion} action={action} look={HERO} x={xc - 200 * s} y={GROUND + 8 - 728 * s + dy} scale={s} flip={flip} />;
 
-// точка в координатах героя (hx,hy) -> экран
 const hp = (xc: number, s: number, hx: number, hy: number) => ({ x: xc - 200 * s + hx * s, y: GROUND + 8 - 728 * s + hy * s });
 
 const hash = (n: number) => {
@@ -35,94 +36,12 @@ const hash = (n: number) => {
   return x - Math.floor(x);
 };
 const lerp = (f: number, a: number[], b: number[]) => interpolate(f, a, b, clamp);
-
-// ---------- комната ----------
-const Room: React.FC<{ glow?: number; children?: React.ReactNode; wall?: [string, string]; floor?: [string, string] }> = ({
-  glow = 0.25,
-  children,
-  wall = ["#efe2cc", "#d8c4a0"],
-  floor = ["#8b6b50", "#4f3a2b"],
-}) => (
-  <Svg>
-    <defs>
-      <linearGradient id="wl" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={wall[0]} />
-        <stop offset="1" stopColor={wall[1]} />
-      </linearGradient>
-      <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor={floor[0]} />
-        <stop offset="1" stopColor={floor[1]} />
-      </linearGradient>
-      <linearGradient id="glowg" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stopColor="#d7f04a" stopOpacity={glow} />
-        <stop offset="1" stopColor="#d7f04a" stopOpacity={0} />
-      </linearGradient>
-    </defs>
-    <rect x={0} y={0} width={W} height={1190} fill="url(#wl)" />
-    <rect x={0} y={1190} width={W} height={H - 1190} fill="url(#fl)" />
-    <rect x={0} y={1176} width={W} height={20} fill="#fff8ea" opacity={0.85} />
-    {Array.from({ length: 9 }).map((_, i) => (
-      <line key={i} x1={i * 150 - 60} y1={1196} x2={i * 190 - 380} y2={H} stroke="#000" opacity={0.12} strokeWidth={4} />
-    ))}
-    {children}
-  </Svg>
-);
-
-// окно: open 1 = открыто (створка сдвинута, в комнату летит жёлтая взвесь)
-const Win: React.FC<{ x: number; y: number; w: number; h: number; open: number; seed?: number }> = ({ x, y, w, h, open, seed = 1 }) => {
-  const f = useCurrentFrame();
-  const sash = open * w * 0.46;
-  const parts = open > 0.05 ? Array.from({ length: 9 }) : [];
-  return (
-    <g>
-      <rect x={x - 16} y={y - 16} width={w + 32} height={h + 32} rx={10} fill="#8b6b50" stroke={INK} strokeWidth={6} />
-      <rect x={x} y={y} width={w} height={h} fill="#c8de3c" />
-      <rect x={x} y={y} width={w} height={h * 0.5} fill="#e2ee70" opacity={0.7} />
-      {[0, 1, 2].map((i) => (
-        <circle key={i} cx={x + ((i * 0.37 + f / 260 + seed * 0.2) % 1.2) * w - 20} cy={y + h * (0.25 + i * 0.22)} r={w * 0.22} fill="#b3c92b" opacity={0.7} />
-      ))}
-      {/* створка */}
-      <g transform={`translate(${sash} 0)`}>
-        <rect x={x} y={y} width={w * 0.6} height={h} fill="#cfeefc" opacity={0.35} stroke="#fff" strokeWidth={10} />
-        <rect x={x} y={y} width={w * 0.6} height={h} fill="none" stroke={INK} strokeWidth={4} />
-        <line x1={x + w * 0.3} y1={y} x2={x + w * 0.3} y2={y + h} stroke="#fff" strokeWidth={6} />
-      </g>
-      <rect x={x + w * 0.6} y={y} width={w * 0.4} height={h} fill="#cfeefc" opacity={0.25} stroke="#fff" strokeWidth={8} />
-      <rect x={x - 16} y={y + h + 16} width={w + 32} height={16} rx={5} fill="#a98264" stroke={INK} strokeWidth={4} />
-      {parts.map((_, i) => {
-        const p = ((f * (0.6 + hash(i + seed) * 0.8)) % 140) / 140;
-        return (
-          <circle
-            key={i}
-            cx={x + w * 0.5 + p * 190 * (0.6 + hash(i * 3)) - 30}
-            cy={y + h * (0.2 + hash(i + 9 + seed) * 0.7) + p * 80}
-            r={7 + hash(i + 4) * 9}
-            fill="#d7f04a"
-            opacity={(1 - p) * 0.75 * Math.min(1, open * 1.5)}
-          />
-        );
-      })}
-    </g>
-  );
-};
-
-const Door: React.FC<{ x: number; y: number; angle?: number; light?: number }> = ({ x, y, angle = 0, light = 0 }) => (
-  <g>
-    <rect x={x - 12} y={y - 12} width={236} height={560} rx={8} fill="#6b4a33" stroke={INK} strokeWidth={5} />
-    {light > 0 && <rect x={x} y={y} width={212} height={540} fill="#d7f04a" opacity={0.35 + light * 0.5} />}
-    <g transform={`translate(${x + 212} ${y}) scale(${Math.cos((angle * Math.PI) / 180)} 1) translate(${-(x + 212)} ${-y})`}>
-      <rect x={x} y={y} width={212} height={540} fill="#b4814f" stroke={INK} strokeWidth={5} />
-      <rect x={x + 26} y={y + 36} width={160} height={200} rx={6} fill="#a2713f" stroke={INK} strokeWidth={4} />
-      <rect x={x + 26} y={y + 280} width={160} height={200} rx={6} fill="#a2713f" stroke={INK} strokeWidth={4} />
-      <circle cx={x + 24} cy={y + 290} r={14} fill="#f0c94a" stroke={INK} strokeWidth={4} />
-    </g>
-  </g>
-);
+const stroke = { fontFamily: FONT, fontWeight: 900, paintOrder: "stroke fill" } as const;
 
 const Pop: React.FC<{ at: number; children: React.ReactNode; ox?: number; oy?: number }> = ({ at, children, ox = 0, oy = 0 }) => {
   const f = useCurrentFrame();
   const t = interpolate(f, [at, at + 8], [0, 1], { ...clamp, easing: out });
-  const s = 0.4 + t * 0.6 + (t < 1 ? 0 : 0);
+  const s = 0.4 + t * 0.6;
   return (
     <g opacity={t} transform={`translate(${ox} ${oy}) scale(${s}) translate(${-ox} ${-oy})`}>
       {children}
@@ -130,104 +49,182 @@ const Pop: React.FC<{ at: number; children: React.ReactNode; ox?: number; oy?: n
   );
 };
 
-type P = { dur: number };
-
-// ---------- 1. облако над районом ----------
-export const C1: React.FC<P> = ({ dur }) => {
+// ---------- холодная комната ----------
+export const Room: React.FC<{ children?: React.ReactNode; win?: boolean }> = ({ children, win = true }) => {
   const f = useCurrentFrame();
-  const t = f / dur;
-  const blobs = Array.from({ length: 14 }).map((_, i) => {
-    const bx = 120 + hash(i) * 840;
-    const by = 380 + hash(i + 20) * 280;
-    const r = 120 + hash(i + 40) * 150;
-    return { x: bx + Math.sin(f / 18 + i) * 10, y: by + Math.cos(f / 22 + i) * 8 + (1 - t) * -80, r: r * (0.7 + t * 0.5) };
-  });
   return (
-    <>
-      <Cam dur={dur} z0={1} z1={1.1} oy={700}>
-        <Svg>
-          <defs>
-            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={t > 0.3 ? "#b9c84a" : "#8fa7b8"} />
-              <stop offset="1" stopColor="#e8e8b0" />
-            </linearGradient>
-          </defs>
-          <rect width={W} height={H} fill="url(#sky1)" />
-          {blobs.map((b, i) => (
-            <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={i % 2 ? "#cddf2e" : "#b6cc22"} opacity={0.88} />
-          ))}
-          {Array.from({ length: 7 }).map((_, i) => {
-            const bx = i * 170 - 40;
-            const bh = 300 + hash(i + 5) * 320;
-            return (
-              <g key={i}>
-                <rect x={bx} y={1180 - bh} width={150} height={bh + 70} fill="#52607a" stroke={INK} strokeWidth={4} />
-                {Array.from({ length: Math.floor(bh / 90) }).map((_, r) =>
-                  [0, 1].map((c) => (
-                    <rect key={`${r}${c}`} x={bx + 22 + c * 62} y={1180 - bh + 28 + r * 90} width={42} height={54} fill={hash(i * 9 + r + c) > 0.5 ? "#ffe9a0" : "#394560"} />
-                  ))
-                )}
-              </g>
-            );
-          })}
-          <rect x={0} y={1176} width={W} height={H} fill="#46392e" />
-          {/* балкон */}
-          <rect x={0} y={1130} width={W} height={20} fill="#2c2c3a" stroke={INK} strokeWidth={4} />
+    <Svg>
+      <defs>
+        <linearGradient id="hw" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c4d6e6" />
+          <stop offset="1" stopColor="#8fa7c0" />
+        </linearGradient>
+        <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5a6a86" />
+          <stop offset="1" stopColor="#2d3750" />
+        </linearGradient>
+      </defs>
+      <rect x={0} y={0} width={W} height={1190} fill="url(#hw)" />
+      <rect x={0} y={1190} width={W} height={H - 1190} fill="url(#hf)" />
+      <rect x={0} y={1176} width={W} height={20} fill="#e8f2fa" opacity={0.85} />
+      {Array.from({ length: 9 }).map((_, i) => (
+        <line key={i} x1={i * 150 - 60} y1={1196} x2={i * 190 - 380} y2={H} stroke="#000" opacity={0.12} strokeWidth={4} />
+      ))}
+      {win && (
+        <g>
+          <rect x={64} y={430} width={280} height={400} rx={10} fill="#0e1a36" stroke={INK} strokeWidth={8} />
           {Array.from({ length: 18 }).map((_, i) => (
-            <rect key={i} x={i * 64 + 10} y={1150} width={10} height={90} fill="#2c2c3a" />
+            <circle key={i} cx={80 + ((hash(i) * 260 + f * (1 + hash(i + 3))) % 250)} cy={450 + ((hash(i + 7) * 380 + f * (2 + hash(i))) % 360)} r={3 + hash(i + 2) * 4} fill="#fff" opacity={0.9} />
           ))}
-        </Svg>
-        <Svg>
-          <G xc={300} s={0.8} emotion={t < 0.4 ? "calm" : "shock"} action="point" />
-        </Svg>
-      </Cam>
-    </>
+          <rect x={64} y={430} width={280} height={400} rx={10} fill="#bfe6ff" opacity={0.18} />
+          <line x1={204} y1={430} x2={204} y2={830} stroke={INK} strokeWidth={8} />
+          <line x1={64} y1={630} x2={344} y2={630} stroke={INK} strokeWidth={8} />
+          {/* иней по углам */}
+          {Array.from({ length: 10 }).map((_, i) => (
+            <circle key={i} cx={70 + hash(i) * 50} cy={436 + hash(i + 5) * 60 + i * 6} r={8 + hash(i + 1) * 12} fill="#eaf6ff" opacity={0.7} />
+          ))}
+          <rect x={44} y={830} width={320} height={22} rx={6} fill="#dfe8f0" stroke={INK} strokeWidth={5} />
+        </g>
+      )}
+      {children}
+    </Svg>
   );
 };
 
-// ---------- 2. не беги к выходу ----------
-export const C2: React.FC<P> = ({ dur }) => {
+// батарея, heat 0 = ледяная, иней
+export const Radiator: React.FC<{ x: number; y: number; w?: number; h?: number; frost?: number }> = ({ x, y, w = 360, h = 300, frost = 1 }) => (
+  <g>
+    <rect x={x - 12} y={y - 10} width={w + 24} height={22} rx={8} fill="#cfd8e2" stroke={INK} strokeWidth={5} />
+    {Array.from({ length: 8 }).map((_, i) => (
+      <g key={i}>
+        <rect x={x + i * (w / 8) + 4} y={y} width={w / 8 - 8} height={h} rx={14} fill="#d9e8f6" stroke={INK} strokeWidth={5} />
+        <rect x={x + i * (w / 8) + 4} y={y} width={w / 8 - 8} height={h * 0.45} rx={14} fill="#bfe6ff" opacity={0.55 * frost} />
+      </g>
+    ))}
+    {Array.from({ length: 14 }).map((_, i) => (
+      <circle key={i} cx={x + hash(i) * w} cy={y + 20 + hash(i + 8) * (h - 40)} r={5 + hash(i + 3) * 9} fill="#fff" opacity={0.8 * frost} />
+    ))}
+    {/* сосульки */}
+    {Array.from({ length: 6 }).map((_, i) => (
+      <path key={i} d={`M ${x + 30 + i * 62} ${y + h} l 11 0 l -5 ${34 + hash(i) * 28} z`} fill="#eaf6ff" stroke={INK} strokeWidth={3} />
+    ))}
+  </g>
+);
+
+export const Breath: React.FC<{ xc: number; s: number }> = ({ xc, s }) => {
   const f = useCurrentFrame();
-  const hx = lerp(f, [0, 28], [230, 560]);
-  const moving = f < 30;
+  const m = hp(xc, s, 235, 228);
   return (
-    <Cam dur={dur} z0={1} z1={1.06} oy={800}>
-      <Room>
-        <Win x={100} y={480} w={240} h={340} open={1} seed={2} />
-        <rect x={420} y={300} width={400} height={80} rx={14} fill="#1c8a4a" stroke={INK} strokeWidth={5} opacity={0} />
-        <Door x={760} y={640} />
-        <rect x={768} y={560} width={196} height={58} rx={10} fill="#1c8a4a" stroke={INK} strokeWidth={5} />
-        <text x={866} y={603} textAnchor="middle" fontFamily={FONT} fontSize={38} fill="#fff" fontWeight={900}>
-          ВЫХОД
-        </text>
-        <Pop at={36} ox={866} oy={900}>
-          <g stroke="#ff2f4f" strokeWidth={34} strokeLinecap="round">
-            <line x1={760} y1={700} x2={972} y2={1120} />
-            <line x1={972} y1={700} x2={760} y2={1120} />
+    <g>
+      {Array.from({ length: 5 }).map((_, i) => {
+        const p = ((f + i * 18) % 90) / 90;
+        return <circle key={i} cx={m.x + p * 90 + Math.sin(i + f / 12) * 8} cy={m.y - p * 70} r={14 + p * 30} fill="#fff" opacity={(1 - p) * 0.55} />;
+      })}
+    </g>
+  );
+};
+
+export const Stove: React.FC<{ x: number; y: number; fire?: number }> = ({ x, y, fire = 1 }) => {
+  const f = useCurrentFrame();
+  return (
+    <g>
+      <rect x={x} y={y} width={420} height={560} rx={18} fill="#e9edf2" stroke={INK} strokeWidth={6} />
+      <rect x={x + 30} y={y + 40} width={360} height={230} rx={10} fill="#3a3f4c" stroke={INK} strokeWidth={5} />
+      {[0, 1, 2, 3].map((i) => {
+        const cx = x + 100 + (i % 2) * 220;
+        const cy = y + 100 + Math.floor(i / 2) * 110;
+        return (
+          <g key={i}>
+            <circle cx={cx} cy={cy} r={34} fill="#222" stroke={INK} strokeWidth={4} />
+            {fire > 0 &&
+              Array.from({ length: 8 }).map((_, k) => {
+                const a = (k / 8) * Math.PI * 2;
+                return <ellipse key={k} cx={cx + Math.cos(a) * 30} cy={cy + Math.sin(a) * 30} rx={5} ry={9 + Math.sin(f / 3 + k) * 3} fill="#4aa8ff" opacity={fire} transform={`rotate(${(a * 180) / Math.PI + 90} ${cx + Math.cos(a) * 30} ${cy + Math.sin(a) * 30})`} />;
+              })}
           </g>
-        </Pop>
-        <g>
-          <ellipse cx={540} cy={1250} rx={420} ry={26} fill="#000" opacity={0.0} />
+        );
+      })}
+      <rect x={x + 40} y={y + 310} width={340} height={200} rx={12} fill="#cfd6de" stroke={INK} strokeWidth={5} />
+      {[0, 1, 2, 3].map((i) => (
+        <circle key={i} cx={x + 90 + i * 80} cy={y + 290} r={14} fill="#b9c2cc" stroke={INK} strokeWidth={4} />
+      ))}
+    </g>
+  );
+};
+
+export const NoSign: React.FC<{ cx: number; cy: number; r?: number }> = ({ cx, cy, r = 200 }) => (
+  <g>
+    <circle cx={cx} cy={cy} r={r} fill="rgba(255,255,255,0.15)" stroke="#ff2f4f" strokeWidth={r * 0.17} />
+    <line x1={cx - r * 0.7} y1={cy - r * 0.7} x2={cx + r * 0.7} y2={cy + r * 0.7} stroke="#ff2f4f" strokeWidth={r * 0.17} strokeLinecap="round" />
+  </g>
+);
+
+const Plate: React.FC<{ x: number; y: number; w: number; h?: number; text: string; fill?: string; color?: string; size?: number }> = ({ x, y, w, h = 130, text, fill = "#ffd166", color = INK, size = 62 }) => (
+  <g>
+    <rect x={x} y={y} width={w} height={h} rx={28} fill={fill} stroke={INK} strokeWidth={8} />
+    <text x={x + w / 2} y={y + h / 2 + size * 0.34} textAnchor="middle" fontFamily={FONT} fontWeight={900} fontSize={size} fill={color}>
+      {text}
+    </text>
+  </g>
+);
+
+type P = { dur: number };
+
+// 1. батареи ледяные
+export const H1: React.FC<P> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const pop = lerp(f, [14, 26], [0, 1]);
+  return (
+    <Cam dur={dur} z0={1} z1={1.06} ox={700} oy={850}>
+      <Room>
+        <Radiator x={560} y={740} />
+        <g opacity={pop} transform={`translate(0 ${(1 - pop) * 30})`}>
+          <rect x={470} y={470} width={420} height={170} rx={30} fill="#10203f" stroke="#5ee7ff" strokeWidth={8} />
+          <text x={680} y={585} textAnchor="middle" fontSize={110} fill="#5ee7ff" {...stroke}>+9°</text>
         </g>
       </Room>
       <Svg>
-        <G xc={hx} s={0.85} emotion={moving ? "scared" : "determined"} action={moving ? "march" : "idle"} />
+        <Breath xc={250} s={0.85} />
+        <G xc={250} s={0.85} emotion="scared" action="idle" />
       </Svg>
     </Cam>
   );
 };
 
-// ---------- 3. сначала окна ----------
-export const C3: React.FC<P> = ({ dur }) => {
+// 2. не включай газовую плиту
+export const H2: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
-  const ring = 1 + Math.sin(f / 3) * 0.04;
+  const hx = lerp(f, [0, 30], [180, 380]);
+  const walking = f < 32;
   return (
-    <Cam dur={dur} z0={1} z1={1.1} ox={640} oy={720}>
-      <Room glow={0.4}>
-        <Win x={560} y={420} w={380} h={520} open={0.8} seed={3} />
-        <g transform={`translate(750 680) scale(${ring}) translate(-750 -680)`}>
-          <ellipse cx={750} cy={680} rx={290} ry={350} fill="none" stroke="#ff3355" strokeWidth={14} strokeDasharray="30 18" />
-        </g>
+    <Cam dur={dur} z0={1} z1={1.06} ox={650} oy={800}>
+      <Room win={false}>
+        <rect x={0} y={560} width={W} height={20} fill="#9fb2c8" opacity={0.0} />
+        <Stove x={600} y={640} />
+        <Pop at={34} ox={810} oy={720}>
+          <NoSign cx={810} cy={800} r={230} />
+        </Pop>
+      </Room>
+      <Svg>
+        <G xc={hx} s={0.85} emotion={walking ? "scared" : "determined"} action={walking ? "march" : "idle"} />
+      </Svg>
+    </Cam>
+  );
+};
+
+// 3. вот что делать вместо этого
+export const H3: React.FC<P> = ({ dur }) => {
+  const f = useCurrentFrame();
+  return (
+    <Cam dur={dur} z0={1} z1={1.06} oy={800}>
+      <Room>
+        <Radiator x={560} y={760} frost={0.8} />
+        <Pop at={6} ox={540} oy={470}>
+          <Plate x={150} y={330} w={780} h={150} text="ВМЕСТО ЭТОГО" fill="#ffd166" size={78} />
+        </Pop>
+        <Pop at={26} ox={540} oy={640}>
+          <Plate x={250} y={520} w={580} h={120} text="3 ДЕЙСТВИЯ" fill="#5ee7ff" size={64} />
+        </Pop>
       </Room>
       <Svg>
         <G xc={270} s={0.85} emotion="determined" action="point" />
@@ -236,281 +233,242 @@ export const C3: React.FC<P> = ({ dur }) => {
   );
 };
 
-// ---------- 4. закрой все окна ----------
-export const C4: React.FC<P> = ({ dur }) => {
+// 4. первое: замерь температуру, сфоткай
+export const H4: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
-  const o1 = lerp(f, [8, 22], [1, 0]);
-  const o2 = lerp(f, [30, 44], [1, 0]);
-  const o3 = lerp(f, [52, 66], [1, 0]);
-  const hx = interpolate(f, [0, 8, 30, 36, 52, 66], [130, 190, 490, 520, 830, 880], clamp);
-  const moving = (f > 0 && f < 8) || (f > 24 && f < 30 ? true : false) || (f > 44 && f < 52);
+  const merc = lerp(f, [0, 40], [0.2, 0.34]);
+  const flash = f >= 98 && f < 104 ? 0.85 * (1 - (f - 98) / 6) : 0;
+  const photo = lerp(f, [104, 118], [0, 1]);
   return (
-    <Cam dur={dur} z0={1} z1={1.05} oy={800}>
-      <Room glow={0.35}>
-        <Win x={70} y={540} w={230} h={330} open={o1} seed={4} />
-        <Win x={420} y={500} w={260} h={400} open={o2} seed={5} />
-        <Win x={790} y={560} w={220} h={300} open={o3} seed={6} />
-      </Room>
-      <Svg>
-        <G xc={hx} s={0.8} emotion="determined" action={moving ? "march" : "press"} />
-      </Svg>
-    </Cam>
-  );
-};
-
-// ---------- 5. щели мокрой тряпкой ----------
-export const C5: React.FC<P> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const p = lerp(f, [6, 56], [0, 1]);
-  const len = 2 * (420 + 560);
-  return (
-    <Cam dur={dur} z0={1} z1={1.06} ox={640} oy={760}>
-      <Room glow={0.3}>
-        <Win x={420} y={380} w={420} h={560} open={0} seed={7} />
-        <rect x={400} y={360} width={460} height={600} fill="none" stroke="#6ec3f5" strokeWidth={24} strokeLinejoin="round" strokeDasharray={len} strokeDashoffset={len * (1 - p)} opacity={0.95} />
-        <rect x={400} y={360} width={460} height={600} fill="none" stroke="#fff" strokeWidth={5} strokeDasharray={`${len} ${len}`} strokeDashoffset={len * (1 - p)} opacity={0.5} />
-        {Array.from({ length: 5 }).map((_, i) => {
-          const q = ((f * 1.3 + i * 17) % 60) / 60;
-          return <ellipse key={i} cx={450 + i * 90} cy={970 + q * 150} rx={8} ry={13} fill="#6ec3f5" stroke={INK} strokeWidth={3} opacity={(1 - q) * p} />;
-        })}
-      </Room>
-      <Svg>
-        <G xc={210} s={0.8} emotion="determined" action="press" />
-      </Svg>
-    </Cam>
-  );
-};
-
-// ---------- 6. выключи вентиляцию ----------
-export const C6: React.FC<P> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const on = f < 24;
-  const speed = on ? 0.5 : Math.max(0, 0.5 - (f - 24) * 0.04);
-  const rot = (f < 24 ? f * 0.5 * 30 : 24 * 0.5 * 30 + (f - 24) * speed * 30) % 360;
-  return (
-    <Cam dur={dur} z0={1} z1={1.08} ox={700} oy={640}>
+    <Cam dur={dur} z0={1} z1={1.07} ox={700} oy={800}>
       <Room>
-        <g transform="translate(740 560)">
-          <rect x={-150} y={-150} width={300} height={300} rx={20} fill="#c9c9d4" stroke={INK} strokeWidth={6} />
-          <circle r={118} fill="#2a2a38" stroke={INK} strokeWidth={5} />
-          <g transform={`rotate(${rot})`}>
-            {[0, 90, 180, 270].map((a) => (
-              <path key={a} transform={`rotate(${a})`} d="M 0 0 Q 70 -30 100 -90 Q 30 -80 0 0 Z" fill="#8f94b0" stroke={INK} strokeWidth={4} />
-            ))}
+        {/* большой термометр на стене */}
+        <g transform="translate(640 380)">
+          <rect x={0} y={0} width={120} height={620} rx={60} fill="#f4f7fa" stroke={INK} strokeWidth={8} />
+          <rect x={44} y={50} width={32} height={520} rx={16} fill="#cfe0ef" />
+          <rect x={44} y={50 + 520 * (1 - merc)} width={32} height={520 * merc} rx={16} fill="#2c8cff" />
+          <circle cx={60} cy={640} r={60} fill="#2c8cff" stroke={INK} strokeWidth={8} />
+          {Array.from({ length: 8 }).map((_, i) => (
+            <line key={i} x1={96} y1={70 + i * 62} x2={120} y2={70 + i * 62} stroke={INK} strokeWidth={4} />
+          ))}
+          <text x={190} y={330} fontSize={120} fill="#fff" stroke="#10203f" strokeWidth={22} {...stroke}>+9°</text>
+        </g>
+        <Pop at={104} ox={850} oy={300}>
+          <g transform={`rotate(${-6 + photo * 6} 850 300)`}>
+            <rect x={720} y={180} width={300} height={250} rx={14} fill="#fff" stroke={INK} strokeWidth={6} />
+            <rect x={740} y={200} width={260} height={170} fill="#8fb4d8" />
+            <text x={870} y={310} textAnchor="middle" fontSize={64} fill="#fff" stroke="#10203f" strokeWidth={12} {...stroke}>+9°</text>
           </g>
-          <circle r={16} fill="#444" stroke={INK} strokeWidth={4} />
-          {on &&
-            Array.from({ length: 8 }).map((_, i) => {
-              const q = ((f * 1.4 + i * 14) % 90) / 90;
-              return <circle key={i} cx={-60 + i * 18 - q * 160} cy={140 + q * 260} r={9} fill="#d7f04a" opacity={(1 - q) * 0.8} />;
-            })}
-        </g>
-        <g transform="translate(470 830)">
-          <rect width={80} height={120} rx={12} fill="#fff" stroke={INK} strokeWidth={5} />
-          <rect x={22} y={f < 24 ? 18 : 62} width={36} height={40} rx={8} fill={f < 24 ? "#35c46a" : "#ff4d5e"} stroke={INK} strokeWidth={4} />
-        </g>
+        </Pop>
+        <rect width={W} height={H} fill="#fff" opacity={flash} />
       </Room>
       <Svg>
-        <G xc={330} s={0.85} emotion="determined" action="point" />
+        <G xc={260} s={0.85} emotion="calm" action="phone" />
       </Svg>
     </Cam>
   );
 };
 
-// ---------- 7. уйди в комнату без окон ----------
-export const C7: React.FC<P> = ({ dur }) => {
+// 5. второе: звонок в аварийную службу
+export const H5: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
-  const hx = lerp(f, [0, 40], [190, 800]);
+  const ring = 1 + Math.sin(f / 3) * 0.04;
+  const ticket = lerp(f, [100, 114], [0, 1]);
   return (
-    <Cam dur={dur} z0={1} z1={1.0} px={-80} oy={800}>
+    <Cam dur={dur} z0={1} z1={1.06} ox={720} oy={800}>
+      <Svg>
+        <defs>
+          <linearGradient id="bg5" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1c2c4e" />
+            <stop offset="1" stopColor="#0f1730" />
+          </linearGradient>
+        </defs>
+        <rect width={W} height={H} fill="url(#bg5)" />
+        <g transform={`translate(560 330) scale(${f < 100 ? ring : 1})`}>
+          <rect width={400} height={760} rx={50} fill="#101014" stroke="#5ee7ff" strokeWidth={10} />
+          <rect x={20} y={60} width={360} height={640} rx={24} fill="#e9eef6" />
+          <circle cx={200} cy={210} r={80} fill="#2c8cff" stroke={INK} strokeWidth={6} />
+          <text x={200} y={235} textAnchor="middle" fontSize={80} fill="#fff" {...stroke}>☎</text>
+          <text x={200} y={360} textAnchor="middle" fontSize={44} fill={INK} {...stroke} stroke="none">АВАРИЙНАЯ</text>
+          <text x={200} y={414} textAnchor="middle" fontSize={44} fill={INK} {...stroke} stroke="none">СЛУЖБА</text>
+          <Pop at={100} ox={200} oy={560}>
+            <rect x={36} y={470} width={328} height={170} rx={22} fill="#ffd166" stroke={INK} strokeWidth={6} />
+            <text x={200} y={528} textAnchor="middle" fontSize={34} fill={INK} {...stroke} stroke="none">ЗАЯВКА</text>
+            <text x={200} y={610} textAnchor="middle" fontSize={76} fill={INK} {...stroke} stroke="none">№ 4471</text>
+          </Pop>
+        </g>
+      </Svg>
+      <Svg>
+        <G xc={250} s={0.85} emotion="calm" action="phone" />
+      </Svg>
+    </Cam>
+  );
+};
+
+// 6. третье: сухая одежда слоями
+export const H6: React.FC<P> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const layers = ["ФУТБОЛКА", "СВИТЕР", "КУРТКА"];
+  return (
+    <Cam dur={dur} z0={1} z1={1.06} ox={700} oy={800}>
       <Room>
-        <Win x={90} y={500} w={260} h={360} open={0} seed={8} />
-        {/* вторая комната */}
-        <rect x={520} y={0} width={560} height={1190} fill="#5b4a6e" />
-        <rect x={520} y={0} width={28} height={1190} fill="#3a2f4a" stroke={INK} strokeWidth={4} />
-        <rect x={548} y={1176} width={532} height={20} fill="#2c2438" />
-        <g opacity={f > 30 ? 1 : 0.0}>
-          <rect x={700} y={330} width={280} height={96} rx={14} fill="#1c8a4a" stroke={INK} strokeWidth={5} />
-          <text x={840} y={393} textAnchor="middle" fontFamily={FONT} fontSize={42} fill="#fff">
-            БЕЗ ОКОН
-          </text>
-        </g>
-        <rect x={588} y={480} width={150} height={150} fill="#44385a" stroke={INK} strokeWidth={5} />
-        <line x1={588} y1={480} x2={738} y2={630} stroke="#ff3355" strokeWidth={10} />
-        <line x1={738} y1={480} x2={588} y2={630} stroke="#ff3355" strokeWidth={10} />
-        <ellipse cx={540} cy={700} rx={40} ry={420} fill="#efe2cc" opacity={0} />
-        <ellipse cx={870} cy={1130} rx={190} ry={22} fill="#000" opacity={0.2} />
-      </Room>
-      <Svg>
-        <G xc={hx} s={0.8} emotion="determined" action={f < 40 ? "march" : "idle"} />
-      </Svg>
-    </Cam>
-  );
-};
-
-// ---------- 8. набери воду ----------
-export const C8: React.FC<P> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const lvl = lerp(f, [14, 64], [1150, 1000]);
-  const wob = Math.sin(f / 5) * 5;
-  return (
-    <Cam dur={dur} z0={1} z1={1.08} oy={900}>
-      <Room wall={["#bfe1e8", "#9ccdd6"]} floor={["#7c8da0", "#46556a"]}>
-        {Array.from({ length: 6 }).map((_, c) =>
-          Array.from({ length: 11 }).map((_, r) => <rect key={`${c}${r}`} x={c * 190 - 20} y={r * 110 + 20} width={186} height={106} fill="none" stroke="#fff" strokeWidth={3} opacity={0.4} />)
-        )}
-        <rect x={290} y={640} width={80} height={60} rx={14} fill="#c9c9d4" stroke={INK} strokeWidth={5} />
-        <path d="M 330 700 L 330 740" stroke="#c9c9d4" strokeWidth={26} strokeLinecap="round" />
-        {f > 10 && <rect x={322} y={736} width={16} height={lvl - 736 + 30} fill="#6ec3f5" opacity={0.9} />}
-        {/* ванна */}
-        <path d={`M 90 960 L 790 960 L 758 1170 L 122 1170 Z`} fill="#fdfdff" stroke={INK} strokeWidth={6} />
-        <clipPath id="tub">
-          <path d="M 100 970 L 780 970 L 750 1162 L 130 1162 Z" />
-        </clipPath>
-        <g clipPath="url(#tub)">
-          <path d={`M 90 ${lvl + wob} Q 260 ${lvl - 14 - wob} 440 ${lvl + wob} T 800 ${lvl + wob} L 800 1200 L 90 1200 Z`} fill="#4aa8e8" opacity={0.92} />
-        </g>
-        <rect x={80} y={948} width={720} height={26} rx={12} fill="#fff" stroke={INK} strokeWidth={5} />
-      </Room>
-      <Svg>
-        <G xc={900} s={0.72} emotion="determined" action="point" flip />
-      </Svg>
-    </Cam>
-  );
-};
-
-// ---------- 9. ткань на лицо, радио ----------
-export const C9: React.FC<P> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const s = 0.85;
-  const xc = 360;
-  const c = hp(xc, s, 200, 210);
-  const k = interpolate(f, [18, 28], [0, 1], { ...clamp, easing: out });
-  return (
-    <Cam dur={dur} z0={1} z1={1.06} oy={800}>
-      <Room glow={0.1}>
-        <rect x={640} y={940} width={360} height={240} rx={12} fill="#7a5638" stroke={INK} strokeWidth={5} />
-        <rect x={650} y={1180} width={30} height={60} fill="#5a3f28" />
-        <rect x={960} y={1180} width={30} height={60} fill="#5a3f28" />
-        <g transform="translate(700 760)">
-          <line x1={240} y1={20} x2={300} y2={-120} stroke={INK} strokeWidth={6} />
-          <rect width={300} height={180} rx={22} fill="#e35b4d" stroke={INK} strokeWidth={6} />
-          <circle cx={90} cy={90} r={56} fill="#2a2a38" stroke={INK} strokeWidth={5} />
-          <circle cx={90} cy={90} r={22} fill="#555" />
-          <rect x={180} y={40} width={90} height={34} rx={8} fill="#f6e49b" stroke={INK} strokeWidth={4} />
-          <circle cx={225} cy={120} r={22} fill="#f0c94a" stroke={INK} strokeWidth={4} />
-        </g>
-        {[0, 1, 2].map((i) => {
-          const q = ((f / 24 + i / 3) % 1);
-          return <path key={i} d={`M ${1010 + q * 70} ${810 - q * 30} q 30 -30 0 -60`} fill="none" stroke="#2a2a38" strokeWidth={6} strokeLinecap="round" opacity={1 - q} transform={`translate(${-(q * 20)} 0)`} />;
-        })}
-      </Room>
-      <Svg>
-        <G xc={xc} s={s} emotion="determined" action="idle" />
-        <g opacity={k} transform={`translate(${c.x} ${c.y}) scale(${0.5 + k * 0.5}) translate(${-c.x} ${-c.y})`}>
-          <path d={`M ${c.x - 120 * s} ${c.y - 30 * s} L ${c.x + 120 * s} ${c.y - 30 * s} L ${c.x + 100 * s} ${c.y + 110 * s} Q ${c.x} ${c.y + 140 * s} ${c.x - 100 * s} ${c.y + 110 * s} Z`} fill="#7fc8f0" stroke={INK} strokeWidth={5} />
-          <ellipse cx={c.x - 40} cy={c.y + 130 * s + ((f * 3) % 40)} rx={7} ry={11} fill="#6ec3f5" stroke={INK} strokeWidth={3} opacity={0.9} />
-        </g>
-      </Svg>
-    </Cam>
-  );
-};
-
-// ---------- 10. часть 2 ----------
-export const C10: React.FC<P> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const ang = lerp(f, [0, dur], [10, 55]);
-  const pulse = 1 + Math.sin(f / 4) * 0.025;
-  return (
-    <Cam dur={dur} z0={1} z1={1.07} oy={800}>
-      <Room glow={0.2}>
-        <Door x={620} y={640} angle={ang} light={Math.min(1, f / 60)} />
-        {Array.from({ length: 6 }).map((_, i) => (
-          <ellipse key={i} cx={680 + i * 60 + Math.sin(f / 20 + i) * 20} cy={1215} rx={120} ry={20} fill="#d7f04a" opacity={0.28} />
+        {layers.map((t, i) => (
+          <Pop key={i} at={10 + i * 22} ox={700} oy={460 + i * 150}>
+            <Plate x={470} y={380 + i * 150} w={460 - i * 0} h={120} text={`${i + 1}. ${t}`} fill={["#f4f7fa", "#8fd6ff", "#f08a2e"][i]} size={54} />
+          </Pop>
         ))}
-        <g transform={`translate(540 450) scale(${pulse}) translate(-540 -450)`}>
-          <rect x={90} y={340} width={900} height={230} rx={40} fill="#16120f" stroke="#d7f04a" strokeWidth={8} opacity={0.92} />
-          <text x={540} y={450} textAnchor="middle" fontFamily={FONT} fontSize={88} fill="#d7f04a" fontWeight={900}>
-            ЧАСТЬ 2 — СКОРО
-          </text>
-          <text x={540} y={525} textAnchor="middle" fontFamily={FONT} fontSize={44} fill="#fff" fontWeight={900}>
-            ЕСЛИ ВЫЙТИ ПРИДЁТСЯ
-          </text>
-        </g>
       </Room>
       <Svg>
-        <G xc={330} s={0.85} emotion="scared" action="idle" />
+        <G xc={250} s={0.85} emotion={f > 60 ? "relieved" : "calm"} action="idle" />
       </Svg>
     </Cam>
   );
 };
 
-// ---------- 11. перешли ----------
-export const C11: React.FC<P> = ({ dur }) => {
+// 7. плиту и самодельные печки не включай
+export const H7: React.FC<P> = ({ dur }) => {
   const f = useCurrentFrame();
-  const fly = lerp(f, [20, 70], [0, 1]);
-  const pulse = 1 + Math.sin(f / 4) * 0.04;
+  const blink = f % 18 < 10 ? 1 : 0.55;
+  return (
+    <Cam dur={dur} z0={1} z1={1.06} ox={640} oy={800}>
+      <Room win={false}>
+        <Stove x={110} y={640} />
+        {/* самодельная печка: кирпичи и спираль */}
+        <g transform="translate(620 840)">
+          <rect width={360} height={340} rx={14} fill="#a1523a" stroke={INK} strokeWidth={6} />
+          {[0, 1, 2].map((r) => (
+            <line key={r} x1={0} y1={85 + r * 85} x2={360} y2={85 + r * 85} stroke={INK} strokeWidth={4} />
+          ))}
+          <path d="M 60 170 q 30 -50 60 0 t 60 0 t 60 0 t 60 0" fill="none" stroke="#ff7a30" strokeWidth={14} />
+        </g>
+        <Pop at={20} ox={540} oy={900}>
+          <g opacity={blink}>
+            <NoSign cx={540} cy={960} r={300} />
+          </g>
+        </Pop>
+        <Pop at={30} ox={540} oy={520}>
+          <Plate x={290} y={400} w={500} h={130} text="ОПАСНО" fill="#ff2f4f" color="#fff" size={84} />
+        </Pop>
+      </Room>
+    </Cam>
+  );
+};
+
+// 8. дрожь не проходит, вызывай скорую
+export const H8: React.FC<P> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const sh = Math.sin(f * 2.2) * 5;
+  return (
+    <Cam dur={dur} z0={1} z1={1.06} ox={700} oy={800}>
+      <Room>
+        <Pop at={44} ox={760} oy={620}>
+          <g>
+            <circle cx={760} cy={620} r={200} fill="#fff" stroke={INK} strokeWidth={10} />
+            <rect x={730} y={500} width={60} height={240} fill="#ff2f4f" />
+            <rect x={640} y={590} width={240} height={60} fill="#ff2f4f" />
+          </g>
+          <Plate x={540} y={860} w={440} h={110} text="СКОРАЯ" fill="#5ee7ff" size={64} />
+        </Pop>
+      </Room>
+      <Svg>
+        <g transform={`translate(${sh} 0)`}>
+          <G xc={270} s={0.85} emotion="sad" action="hug" />
+        </g>
+        <Breath xc={270} s={0.85} />
+      </Svg>
+    </Cam>
+  );
+};
+
+// 9. во второй части: УК не отвечает
+export const H9: React.FC<P> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const ring = 1 + Math.sin(f / 2.5) * 0.06;
+  return (
+    <Cam dur={dur} z0={1} z1={1.06} ox={640} oy={800}>
+      <Svg>
+        <defs>
+          <linearGradient id="bg9" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2a3550" />
+            <stop offset="1" stopColor="#141b2e" />
+          </linearGradient>
+        </defs>
+        <rect width={W} height={H} fill="url(#bg9)" />
+        {/* дверь УК */}
+        <rect x={600} y={720} width={330} height={500} rx={12} fill="#6b7790" stroke={INK} strokeWidth={8} />
+        <rect x={640} y={760} width={250} height={110} rx={12} fill="#e9eef6" stroke={INK} strokeWidth={5} />
+        <text x={765} y={840} textAnchor="middle" fontSize={78} fill={INK} {...stroke} stroke="none">УК</text>
+        <circle cx={668} cy={1000} r={16} fill="#d9b24a" stroke={INK} strokeWidth={4} />
+        <text x={765} y={940} textAnchor="middle" fontSize={34} fill="#fff" opacity={0.8} {...stroke} stroke="none">ЗАКРЫТО</text>
+        <Pop at={12} ox={540} oy={500}>
+          <Plate x={90} y={360} w={900} h={150} text="ВО ВТОРОЙ ЧАСТИ:" fill="#ffd166" size={70} />
+          <Plate x={90} y={530} w={900} h={150} text="УК НЕ ОТВЕЧАЕТ" fill="#ff5a7a" color="#fff" size={76} />
+        </Pop>
+        <g transform={`translate(330 1000) scale(${ring}) translate(-330 -1000)`} opacity={0}>
+          <circle cx={330} cy={1000} r={40} fill="#fff" />
+        </g>
+      </Svg>
+      <Svg>
+        <G xc={290} s={0.85} emotion="sad" action="phone" />
+      </Svg>
+    </Cam>
+  );
+};
+
+// 10. перешли / подпишись
+export const H10: React.FC<P> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const pulse = 1 + Math.sin(f / 4) * 0.02;
   return (
     <Cam dur={dur} z0={1} z1={1.05} oy={800}>
       <Svg>
         <defs>
-          <linearGradient id="bg11" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1f3a35" />
-            <stop offset="1" stopColor="#101a19" />
+          <linearGradient id="bg10" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1b3a5c" />
+            <stop offset="1" stopColor="#0d1830" />
           </linearGradient>
         </defs>
-        <rect width={W} height={H} fill="url(#bg11)" />
-        <g transform="translate(470 330)">
-          <rect width={430} height={880} rx={50} fill="#101014" stroke="#d7f04a" strokeWidth={10} />
-          <rect x={22} y={60} width={386} height={760} rx={24} fill="#e9eef0" />
-          <Pop at={4} ox={60} oy={160}>
-            <rect x={40} y={110} width={290} height={90} rx={24} fill="#fff" stroke={INK} strokeWidth={4} />
-            <text x={60} y={165} fontFamily={FONT} fontSize={30} fill={INK}>Что делать, если</text>
-          </Pop>
-          <Pop at={14} ox={380} oy={300}>
-            <rect x={110} y={250} width={280} height={90} rx={24} fill="#6ee08a" stroke={INK} strokeWidth={4} />
-            <text x={130} y={305} fontFamily={FONT} fontSize={30} fill={INK}>облако? Смотри.</text>
-          </Pop>
-          <g transform={`translate(215 650) scale(${pulse}) translate(-215 -650)`}>
-            <rect x={40} y={590} width={350} height={120} rx={60} fill="#d7f04a" stroke={INK} strokeWidth={6} />
-            <text x={215} y={668} textAnchor="middle" fontFamily={FONT} fontSize={44} fill={INK}>
-              ПЕРЕСЛАТЬ ➤
-            </text>
+        <rect width={W} height={H} fill="url(#bg10)" />
+        <Pop at={6} ox={540} oy={420}>
+          <g transform={`translate(540 440) scale(${pulse}) translate(-540 -440)`}>
+            <Plate x={90} y={350} w={900} h={170} text="ПЕРЕШЛИ" fill="#5ee7ff" size={110} />
           </g>
-        </g>
-        <g transform={`translate(${520 + fly * 380} ${300 - fly * 160}) rotate(${-20 + fly * 20})`} opacity={fly > 0 ? 1 - fly * 0.4 : 0}>
-          <path d="M 0 0 L 110 -34 L 56 42 L 40 8 Z" fill="#fff" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-        </g>
+        </Pop>
+        <Pop at={18} ox={540} oy={640}>
+          <g transform={`translate(540 655) scale(${pulse}) translate(-540 -655)`}>
+            <Plate x={90} y={570} w={900} h={170} text="ПОДПИШИСЬ" fill="#ff2f4f" color="#fff" size={110} />
+          </g>
+        </Pop>
+        <Pop at={30} ox={540} oy={880}>
+          <Plate x={140} y={750} w={800} h={100} text="кому дома холодно" fill="#fff" size={52} />
+        </Pop>
       </Svg>
       <Svg>
-        <G xc={210} s={0.8} emotion="relieved" action="wave" />
+        <G xc={540} s={0.55} emotion="relieved" action="wave" />
       </Svg>
     </Cam>
   );
 };
 
-export const ORDER: React.FC<P>[] = [C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11];
-export const ANCHORS = ["Над", "Не", "Сначала", "Закрой", "Щели", "Выключи", "Уйди", "Набери", "Мокрую", "Во", "Перешли"];
+export const ORDER: React.FC<P>[] = [H1, H2, H3, H4, H5, H6, H7, H8, H9, H10];
+export const ANCHORS = ["Батареи", "Не", "Вот", "Первое", "Второе", "Третье", "Плиту", "Если", "Во", "Перешли"];
 
 export const makeEvents = (T: (i: number) => number): { f: string; t: number; vol: number }[] => [
-  { f: "braamdark", t: 0, vol: 0.7 },
-  { f: "riser", t: 0.3, vol: 0.4 },
-  { f: "warn", t: T(1), vol: 0.5 },
-  { f: "thud", t: T(1) + 1.1, vol: 0.6 },
-  { f: "sweep", t: T(2), vol: 0.5 },
-  { f: "click", t: T(3) + 0.35, vol: 0.6 },
-  { f: "click", t: T(3) + 1.1, vol: 0.6 },
-  { f: "click", t: T(3) + 1.85, vol: 0.6 },
-  { f: "press", t: T(4) + 0.3, vol: 0.5 },
-  { f: "press", t: T(4) + 1.0, vol: 0.5 },
-  { f: "buzz", t: T(5), vol: 0.35 },
-  { f: "click", t: T(5) + 0.8, vol: 0.7 },
-  { f: "whoosh", t: T(6) + 0.2, vol: 0.5 },
-  { f: "thud", t: T(6) + 1.6, vol: 0.5 },
-  { f: "sweep", t: T(7) + 0.4, vol: 0.5 },
-  { f: "pop", t: T(8) + 0.6, vol: 0.5 },
-  { f: "notify", t: T(8) + 1.8, vol: 0.5 },
-  { f: "braam", t: T(9), vol: 0.5 },
-  { f: "ding", t: T(10) + 0.2, vol: 0.6 },
-  { f: "chime", t: T(10) + 0.5, vol: 0.5 },
+  { f: "braamdark", t: 0, vol: 0.6 },
+  { f: "riser", t: 0.2, vol: 0.4 },
+  { f: "warn", t: T(1) + 1.0, vol: 0.5 },
+  { f: "ding", t: T(2) + 0.2, vol: 0.5 },
+  { f: "click", t: T(3) + 3.3, vol: 0.7 },
+  { f: "pop", t: T(3) + 3.5, vol: 0.5 },
+  { f: "buzz", t: T(4), vol: 0.35 },
+  { f: "notify", t: T(4) + 3.4, vol: 0.5 },
+  { f: "pop", t: T(5) + 0.3, vol: 0.5 },
+  { f: "pop", t: T(5) + 0.9, vol: 0.5 },
+  { f: "pop", t: T(5) + 1.6, vol: 0.5 },
+  { f: "warn", t: T(6) + 0.4, vol: 0.5 },
+  { f: "thud", t: T(6) + 0.9, vol: 0.5 },
+  { f: "chime", t: T(7) + 1.5, vol: 0.5 },
+  { f: "braam", t: T(8), vol: 0.45 },
+  { f: "ding", t: T(9) + 0.2, vol: 0.6 },
+  { f: "chime", t: T(9) + 0.5, vol: 0.5 },
 ];

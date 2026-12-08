@@ -17,14 +17,14 @@ export const Cam: React.FC<{
   ox?: number;
   oy?: number;
   children: React.ReactNode;
-}> = ({ dur, z0 = 1, z1 = 1.14, px = 0, py = 0, ox = 540, oy = 900, children }) => {
+}> = ({ dur, z0 = 1, z1 = 1.08, px = 0, py = 0, ox = 540, oy = 900, children }) => {
   const f = useCurrentFrame();
   const t = interpolate(f, [0, dur], [0, 1], clamp);
   const z = z0 + (z1 - z0) * t;
   const tx = px * t;
   const ty = py * t;
   // удар при смене сцены
-  const punch = interpolate(f, [0, 7], [1.07, 1], { ...clamp, easing: out });
+  const punch = interpolate(f, [0, 7], [1.03, 1], { ...clamp, easing: out });
   return (
     <div
       style={{
