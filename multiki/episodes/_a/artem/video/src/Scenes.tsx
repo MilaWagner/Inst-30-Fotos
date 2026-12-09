@@ -90,7 +90,7 @@ const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const wall = pop(at(T("Пахнет")));
   const dim = pop(at(T("Крышка")) + 6);
   return (
-    <Frame t="+ 3 мин" title="ТЕМНО" sub="пахнет сырой доской и землёй" tone="yellow" dot={2} bpm={118} label="тесное пространство" panic={0.3}>
+    <Frame t="+ 3 мин" title="ЗАКОПАН ЖИВЬЁМ" sub="проснулся в ящике под землёй" tone="red" dot={2} bpm={118} label="тесное пространство" panic={0.3}>
       <Soil f={f} />
       <Coffin f={f}><InCoffin f={f} /></Coffin>
       <rect x={0} y={300} width={1080} height={950} fill="#000" opacity={0.42} />
@@ -481,7 +481,7 @@ const S17: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 // ---------- 18. три удара под ногами ----------
-const KN2 = [52.95, 53.25, 53.55, 54.95, 55.25, 55.55].map((t) => t / SP);
+const KN2 = [1.5, 1.8, 2.1, 3.55, 3.85, 4.15].map((t) => 47.7 + t / SP);
 export const KNOCKS2 = [...KN2];
 const S18: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -516,7 +516,7 @@ const S19: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 // ---------- 20. ответил ----------
-const KN3 = [58.6, 58.9, 59.2, 60.5, 60.8, 61.1].map((t) => t / SP);
+const KN3 = [7.3, 7.6, 7.9, 9.25, 9.55, 9.85].map((t) => 47.7 + t / SP);
 export const KNOCKS3 = [...KN3];
 const S20: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -541,7 +541,7 @@ const S21: React.FC<{ dur: number }> = ({ dur }) => {
   const dumps = ease(f, t0, t0 + 70);
   const fade = ease(f, t0 + 40, t0 + 100);
   return (
-    <Frame t="+ 58 мин" title="А ПОТОМ…" sub="лопата снова начинает" tone="red" dot={7} bpm={40} label="сигнал потерян" flat={f > t0 + 50}>
+    <Frame t="+ 58 мин" title="А ПОТОМ…" sub="лопата снова засыпает крышку" tone="red" dot={7} bpm={40} label="сигнал потерян" flat={f > t0 + 50}>
       <Surface f={f} under={<MiniCoffin f={f} emotion="shock" />}>
         <Figure look={WATCH} x={520} y={760} s={0.42} pose={{ ...P.idle(f), aR: 60 + Math.sin(f * 0.25) * 40, eR: 30 }} emotion="calm" f={f} fat={1.3} />
         {Array.from({ length: 14 }, (_, i) => {
@@ -555,7 +555,7 @@ const S21: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 export const ORDER = [
-  { C: S1, t: 0 }, { C: S2, t: T("Артём") }, { C: S3, t: T("Темно") }, { C: S5, t: T("Первый") }, { C: S6, t: T("Артёма") },
+  { C: S3, t: 0 }, { C: S5, t: T("Первый") }, { C: S6, t: T("Артёма") },
   { C: S7, t: T("Правило") }, { C: S8, t: T("Никакого") }, { C: S9, t: T("Правило", 1) }, { C: S10, t: T("Доска") }, { C: S11, t: T("Закрой") }, { C: S12, t: T("Правило", 2) },
   { C: S15, t: T("набирает") }, { C: S17, t: T("Сверху") }, { C: S18, t: T("Артём", 1) },
   { C: S19, t: T("Его") }, { C: S20, t: T("ответили") }, { C: S21, t: T("потом") },
