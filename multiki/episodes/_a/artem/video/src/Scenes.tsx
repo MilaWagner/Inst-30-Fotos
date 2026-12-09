@@ -488,12 +488,13 @@ const S18: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const hits = KN2.map((t) => f - at(t));
   const surprised = f > at(KN2[0]) + 4;
+  const popQ = usePop()(at(KN2[0]) + 4);
   return (
     <Frame t="+ 55 мин" title="ТРИ УДАРА" sub="пауза, три удара" tone="yellow" dot={7} bpm={124} label="сигнал" panic={0.6}>
       <Surface f={f} under={<MiniCoffin f={f} emotion="shock" />}>
         <Figure look={WATCH} x={520} y={560} s={0.5} pose={surprised ? { ...P.shock(f), head: 6 } : P.idle(f)} emotion={surprised ? "shock" : "calm"} f={f} fat={1.3} />
         {hits.map((h, i) => (h >= 0 && h < 30 ? <circle key={i} cx={560} cy={780} r={20 + h * 8} fill="none" stroke={TONE.yellow} strokeWidth={6} opacity={1 - h / 30} /> : null))}
-        {surprised && <Label x={520} y={190 + 330} t="?!" col={TONE.yellow} sc={usePop()(at(KN2[0]) + 4)} fs={110} />}
+        {surprised && <Label x={520} y={190 + 330} t="?!" col={TONE.yellow} sc={popQ} fs={110} />}
       </Surface>
     </Frame>
   );
@@ -502,6 +503,7 @@ const S18: React.FC<{ dur: number }> = ({ dur }) => {
 const S19: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
+  const pp = usePop()(at(T("услышали")));
   const tilt = ease(f, 0, 20, 0, 14);
   const pose = { ...P.idle(f), head: tilt };
   return (
@@ -509,7 +511,7 @@ const S19: React.FC<{ dur: number }> = ({ dur }) => {
       <rect x={0} y={300} width={1080} height={950} fill="#0d1428" />
       <circle cx={880} cy={420} r={60} fill="#e9eefc" opacity={0.85} />
       <Closeup look={WATCH} cx={540} cy={800} size={5.0} emotion="shock" pose={pose} f={f} />
-      <Label x={880} y={1130} t="тук-тук?" sc={usePop()(at(T("услышали")))} col={TONE.green} fs={64} />
+      <Label x={880} y={1130} t="тук-тук?" sc={pp} col={TONE.green} fs={64} />
     </Frame>
   );
 };
