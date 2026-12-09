@@ -441,18 +441,18 @@ const S16: React.FC<{ dur: number }> = ({ dur }) => {
 const WATCH = mk({ skin: "#d8a47c", skinD: "#b9845c", hair: "#d9d9d9", top: "#3f5a3a", topD: "#2c4028", pants: "#3a3f4a", style: "beanie", beard: true, bigEars: true, freckles: false });
 const Surface: React.FC<{ f: number; children?: React.ReactNode; under?: React.ReactNode }> = ({ f, children, under }) => (
   <g>
-    <rect x={0} y={300} width={1080} height={300} fill="#0d1428" />
-    <circle cx={880} cy={400} r={50} fill="#e9eefc" opacity={0.9} />
-    {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${90 + i * 280} 560 v -70 M ${60 + i * 280} 520 h 60`} stroke="#3a4560" strokeWidth={10} strokeLinecap="round" />)}
-    <rect x={0} y={560} width={1080} height={50} fill="#1d3a22" />
-    <rect x={0} y={610} width={1080} height={640} fill="#24150c" />
-    {Array.from({ length: 16 }, (_, i) => <ellipse key={i} cx={(i * 211) % 1080} cy={640 + ((i * 137) % 580)} rx={14} ry={8} fill="#3a2414" />)}
+    <rect x={0} y={300} width={1080} height={460} fill="#0d1428" />
+    <circle cx={880} cy={430} r={50} fill="#e9eefc" opacity={0.9} />
+    {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${90 + i * 280} 760 v -70 M ${60 + i * 280} 720 h 60`} stroke="#3a4560" strokeWidth={10} strokeLinecap="round" />)}
+    <rect x={0} y={760} width={1080} height={50} fill="#1d3a22" />
+    <rect x={0} y={810} width={1080} height={440} fill="#24150c" />
+    {Array.from({ length: 16 }, (_, i) => <ellipse key={i} cx={(i * 211) % 1080} cy={840 + ((i * 137) % 380)} rx={14} ry={8} fill="#3a2414" />)}
     {under}
     {children}
   </g>
 );
 const MiniCoffin: React.FC<{ f: number; emotion?: any; lid?: number }> = ({ f, emotion = "scared", lid }) => (
-  <g transform="translate(0 -170)">
+  <g transform="translate(0 30)">
     <rect x={130} y={940} width={820} height={190} rx={12} fill="#6d4423" stroke="#2c1a0c" strokeWidth={6} />
     <rect x={150} y={970} width={780} height={140} rx={8} fill="#1a0f08" />
     <Lying look={ARTEM} x={900} y={1040} s={0.56} f={f} emotion={emotion} lid={lid} />
@@ -469,13 +469,13 @@ const S17: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Frame t="+ 55 мин" title="СВЕРХУ ШАГИ" sub="кто-то идёт над могилой" tone="blue" dot={7} bpm={118} label="над землёй" panic={0.5}>
       <Surface f={f} under={<MiniCoffin f={f} />}>
-        <Figure look={WATCH} x={x} y={560} s={0.5} pose={walking ? P.walk(f, 1, 0.035 * 2.4, 0) : P.idle(f)} emotion="calm" f={f} fat={1.3} />
+        <Figure look={WATCH} x={x} y={760} s={0.42} pose={walking ? P.walk(f, 1, 0.035 * 2.4, 0) : P.idle(f)} emotion="calm" f={f} fat={1.3} />
         {/* лопата на плече */}
-        <g transform={`translate(${x + 60} ${560 - 330}) rotate(${walking ? Math.sin(f * 0.3) * 4 : 0 - 8})`}>
+        <g transform={`translate(${x + 50} ${760 - 280}) rotate(${walking ? Math.sin(f * 0.3) * 4 : 0 - 8})`}>
           <rect x={-5} y={-140} width={10} height={300} fill="#8a6a40" />
           <path d="M -30 160 L 30 160 L 20 230 L -20 230 Z" fill="#9aa4b4" stroke="#444c5a" strokeWidth={4} />
         </g>
-        <Dust f={f} x0={x - 100} x1={x + 100} y0={540} y1={580} n={6} col="#6a5a3a" speed={2} />
+        <Dust f={f} x0={x - 100} x1={x + 100} y0={740} y1={780} n={6} col="#6a5a3a" speed={2} />
       </Surface>
     </Frame>
   );
@@ -492,9 +492,9 @@ const S18: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Frame t="+ 55 мин" title="ТРИ УДАРА" sub="пауза, три удара" tone="yellow" dot={7} bpm={124} label="сигнал" panic={0.6}>
       <Surface f={f} under={<MiniCoffin f={f} emotion="shock" />}>
-        <Figure look={WATCH} x={520} y={560} s={0.5} pose={surprised ? { ...P.shock(f), head: 6 } : P.idle(f)} emotion={surprised ? "shock" : "calm"} f={f} fat={1.3} />
-        {hits.map((h, i) => (h >= 0 && h < 30 ? <circle key={i} cx={560} cy={780} r={20 + h * 8} fill="none" stroke={TONE.yellow} strokeWidth={6} opacity={1 - h / 30} /> : null))}
-        {surprised && <Label x={520} y={190 + 330} t="?!" col={TONE.yellow} sc={popQ} fs={110} />}
+        <Figure look={WATCH} x={520} y={760} s={0.42} pose={surprised ? { ...P.shock(f), head: 6 } : P.idle(f)} emotion={surprised ? "shock" : "calm"} f={f} fat={1.3} />
+        {hits.map((h, i) => (h >= 0 && h < 30 ? <circle key={i} cx={560} cy={940} r={20 + h * 8} fill="none" stroke={TONE.yellow} strokeWidth={6} opacity={1 - h / 30} /> : null))}
+        {surprised && <Label x={520} y={400} t="?!" col={TONE.yellow} sc={popQ} fs={110} />}
       </Surface>
     </Frame>
   );
@@ -527,8 +527,8 @@ const S20: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Frame t="+ 57 мин" title="ОТВЕТИЛИ" sub="три удара в ответ" tone="green" dot={7} bpm={92} label="контакт">
       <Surface f={f} under={<MiniCoffin f={f} emotion="happy" />}>
-        <Figure look={WATCH} x={520} y={560} s={0.5} pose={pose} emotion="calm" f={f} fat={1.3} />
-        {hits.map((h, i) => (h >= 0 && h < 30 ? <circle key={i} cx={560} cy={780} r={20 + h * 8} fill="none" stroke={TONE.green} strokeWidth={6} opacity={1 - h / 30} /> : null))}
+        <Figure look={WATCH} x={520} y={760} s={0.42} pose={pose} emotion="calm" f={f} fat={1.3} />
+        {hits.map((h, i) => (h >= 0 && h < 30 ? <circle key={i} cx={560} cy={940} r={20 + h * 8} fill="none" stroke={TONE.green} strokeWidth={6} opacity={1 - h / 30} /> : null))}
       </Surface>
     </Frame>
   );
@@ -543,10 +543,10 @@ const S21: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Frame t="+ 58 мин" title="А ПОТОМ…" sub="лопата снова начинает" tone="red" dot={7} bpm={40} label="сигнал потерян" flat={f > t0 + 50}>
       <Surface f={f} under={<MiniCoffin f={f} emotion="shock" />}>
-        <Figure look={WATCH} x={520} y={560} s={0.5} pose={{ ...P.idle(f), aR: 60 + Math.sin(f * 0.25) * 40, eR: 30 }} emotion="calm" f={f} fat={1.3} />
+        <Figure look={WATCH} x={520} y={760} s={0.42} pose={{ ...P.idle(f), aR: 60 + Math.sin(f * 0.25) * 40, eR: 30 }} emotion="calm" f={f} fat={1.3} />
         {Array.from({ length: 14 }, (_, i) => {
           const k = ((dumps * 1.3 + i * 0.08) % 1);
-          return <ellipse key={i} cx={560 + (i % 5) * 30 - 60} cy={600 + k * 300} rx={14} ry={9} fill="#3a2414" opacity={dumps > 0 ? 1 - k * 0.4 : 0} />;
+          return <ellipse key={i} cx={560 + (i % 5) * 30 - 60} cy={780 + k * 220} rx={14} ry={9} fill="#3a2414" opacity={dumps > 0 ? 1 - k * 0.4 : 0} />;
         })}
       </Surface>
       <rect x={0} y={300} width={1080} height={950} fill="#000" opacity={fade} />
