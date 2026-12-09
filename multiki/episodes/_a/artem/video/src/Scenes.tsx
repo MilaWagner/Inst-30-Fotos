@@ -38,12 +38,15 @@ const Soil: React.FC<{ f: number; dark?: number }> = ({ f, dark = 0 }) => (
 // гроб в разрезе: внутри x 90..990, y 740..920
 const Coffin: React.FC<{ f: number; crack?: number; children?: React.ReactNode; lidShake?: number }> = ({ f, crack = 0, children, lidShake = 0 }) => (
   <g>
-    <rect x={60} y={700} width={960} height={250} rx={14} fill="#6d4423" stroke="#2c1a0c" strokeWidth={8} />
-    <rect x={92} y={742} width={896} height={176} rx={8} fill="#1a0f08" />
+    <path d="M 60 712 L 118 684 H 930 L 1018 724 V 926 L 944 954 H 118 L 60 932 Z" fill="#6d4423" stroke="#2c1a0c" strokeWidth={8} strokeLinejoin="round" />
+    <rect x={92} y={742} width={896} height={176} rx={8} fill="#2a1410" />
+    <rect x={92} y={742} width={896} height={176} rx={8} fill="none" stroke="#7a2a2a" strokeWidth={6} opacity={0.6} />
+    <rect x={270} y={782} width={190} height={96} rx={34} fill="#cdbd9c" opacity={0.92} />
     {children}
     <g transform={`translate(0 ${lidShake})`}>
-      <rect x={60} y={690} width={960} height={50} rx={10} fill="#85552c" stroke="#2c1a0c" strokeWidth={8} />
-      {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M ${130 + i * 160} 700 h 60`} stroke="#9a6a3c" strokeWidth={4} />)}
+      <path d="M 64 722 L 118 684 H 930 L 1014 724 L 1000 742 H 80 Z" fill="#85552c" stroke="#2c1a0c" strokeWidth={8} strokeLinejoin="round" />
+      {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M ${150 + i * 140} 700 h 60`} stroke="#9a6a3c" strokeWidth={4} />)}
+      {[330, 540, 750].map((x) => <rect key={x} x={x} y={722} width={60} height={9} rx={4} fill="#d9b13a" stroke="#6a4f10" strokeWidth={2} />)}
       {crack > 0 && <path d={`M 520 690 l 18 ${14 * crack} l -22 ${12 * crack} l 20 ${14 * crack}`} stroke="#0c0804" strokeWidth={6} fill="none" />}
     </g>
   </g>
@@ -58,27 +61,80 @@ const Cone: React.FC<{ x: number; y: number; r: number; o?: number }> = ({ x, y,
   </g>
 );
 
-// ---------- 1. лицо, глаза закрыты ----------
+// ---------- 0. кладбище в разрезе ----------
+const Cross: React.FC<{ x: number; y: number; s?: number; col?: string }> = ({ x, y, s = 1, col = "#8a93a8" }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}><rect x={-7} y={-90} width={14} height={90} fill={col} /><rect x={-34} y={-68} width={68} height={13} fill={col} /></g>
+);
+const Stone: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M -34 0 V -70 Q 0 -100 34 -70 V 0 Z" fill="#5a6378" stroke="#2c3345" strokeWidth={5} /><path d="M 0 -62 v 30 M -12 -50 h 24" stroke="#2c3345" strokeWidth={6} /></g>
+);
+const Cemetery: React.FC<{ f: number }> = ({ f }) => (
+  <g>
+    <defs><linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#060a18" /><stop offset="1" stopColor="#1a2442" /></linearGradient></defs>
+    <rect x={0} y={300} width={1080} height={350} fill="url(#sky0)" />
+    <circle cx={880} cy={430} r={58} fill="#eef2ff" /><circle cx={860} cy={418} r={52} fill="#060a18" opacity={0.0} />
+    {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={(i * 197) % 1000 + 30} cy={320 + ((i * 53) % 150)} r={2.4} fill="#fff" opacity={0.4 + 0.4 * Math.sin(f / 9 + i)} />)}
+    <Stone x={110} y={652} s={1.0} /><Cross x={250} y={652} s={0.9} /><Stone x={830} y={652} s={1.0} /><Cross x={960} y={652} s={0.8} /><Stone x={720} y={652} s={0.7} />
+    {/* свежая могила */}
+    <path d="M 330 656 Q 540 590 750 656 Z" fill="#3a2414" />
+    <Cross x={540} y={618} s={1.25} col="#c8a070" />
+    <g transform="translate(470 640)"><ellipse cx={0} cy={0} rx={28} ry={10} fill="#8a2a3a" /><circle cx={-12} cy={-6} r={8} fill="#d94f6a" /><circle cx={10} cy={-8} r={8} fill="#e8e0f0" /></g>
+    <rect x={0} y={650} width={1080} height={22} fill="#1d3a22" />
+    <ellipse cx={540} cy={640} rx={520} ry={22} fill="#cfd8ff" opacity={0.07 + 0.03 * Math.sin(f / 20)} />
+  </g>
+);
 const S1: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const z = 5.4 + f * 0.004;
+  const z = 1 + f * 0.0016;
   return (
-    <Frame t="+ 0 мин" title="АРТЁМ" sub="просыпается" tone="yellow" dot={0} bpm={93} label="пробуждение">
-      <rect x={0} y={300} width={1080} height={950} fill="#0b0f18" />
-      <Closeup look={ARTEM} cx={540} cy={770} size={z} emotion="calm" lid={1} f={f} />
+    <Frame t="+ 0 мин" title="КЛАДБИЩЕ" sub="ночь · свежая могила · 2 метра вниз" tone="red" dot={0} bpm={110} label="он под землёй" panic={0.3}>
+      <g transform={`translate(540 760) scale(${z}) translate(-540 -760)`}>
+        <Cemetery f={f} />
+        <rect x={0} y={672} width={1080} height={578} fill="#2a1a10" />
+        {Array.from({ length: 30 }, (_, i) => <ellipse key={i} cx={(i * 211) % 1080} cy={700 + ((i * 137) % 540)} rx={12 + (i % 4) * 5} ry={7} fill={i % 3 ? "#3d2616" : "#1c110a"} opacity={0.8} />)}
+        <g transform="translate(0 150)">
+          <Coffin f={f}><InCoffin f={f} emotion="shock" /></Coffin>
+        </g>
+        <path d="M 1040 672 V 1010" stroke={TONE.yellow} strokeWidth={5} /><path d="M 1040 672 l -9 14 h 18 z M 1040 1010 l -9 -14 h 18 z" fill={TONE.yellow} />
+        <Label x={960} y={880} t="2 м" sc={1} col={TONE.yellow} fs={52} />
+      </g>
     </Frame>
   );
 };
-// ---------- 2. глаза открываются ----------
+// ---------- 2. крупно: он очнулся внутри ----------
 const S2: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const lid = 1 - ease(f, at(T("открывает")) + 6, at(T("глаза")) + 14);
-  const scared = f > at(T("глаза")) + 14;
+  const pop = usePop();
+  const lidd = pop(at(T("тесном")) + 10);
+  const sh = Math.sin(f * 1.3) * (f > 20 ? 1.4 : 0);
   return (
-    <Frame t="+ 1 мин" title="ГЛАЗА" sub="открываются" tone="yellow" dot={1} bpm={scared ? 118 : 96} label="сознание возвращается" panic={scared ? 0.4 : 0}>
-      <rect x={0} y={300} width={1080} height={950} fill="#0b0f18" />
-      <Closeup look={ARTEM} cx={540} cy={770} size={5.6} emotion={scared ? "scared" : "calm"} lid={lid} f={f} />
+    <Frame t="+ 1 мин" title="ЗАКОПАН ЖИВЬЁМ" sub="проснулся в ящике" tone="red" dot={1} bpm={128} label="очнулся" panic={0.6}>
+      <Soil f={f} dark={0.2} />
+      <g transform={`translate(540 830) scale(2.1) translate(-400 -830)`}>
+        <Coffin f={f} lidShake={sh}><InCoffin f={f} emotion="shock" /></Coffin>
+      </g>
+      <rect x={0} y={300} width={1080} height={950} fill="#000" opacity={0.25} />
+      {lidd > 0 && <Label x={540} y={560} t="крышка прямо над лицом" sc={lidd} col={TONE.red} fs={54} />}
+      <Dust f={f} x0={100} x1={980} y0={600} y1={1000} n={22} col="#c8b090" speed={0.8} />
+    </Frame>
+  );
+};
+// ---------- 2b. паника сжигает воздух ----------
+const S2B: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const air = 1 - ease(f, 20, dur - 8) * 0.8;
+  const hit = Math.max(0, Math.sin(f * 0.8));
+  return (
+    <Frame t="+ 2 мин" title="ПАНИКА" sub="сжигает воздух быстрее огня" tone="red" dot={2} bpm={140} label="паника" panic={1}>
+      <Soil f={f} />
+      <Coffin f={f} lidShake={hit * 3}><InCoffin f={f} emotion="shock" pose={{ aR: 36 + hit * 12, eR: 25, aL: 8, eL: 0 }} /></Coffin>
+      <rect x={0} y={300} width={1080} height={950} fill="#000" opacity={0.3} />
+      <g>
+        <rect x={140} y={1040} width={800} height={46} rx={23} fill="#1c2030" stroke="#3a4260" strokeWidth={4} />
+        <rect x={146} y={1046} width={Math.max(8, 788 * air)} height={34} rx={17} fill={air > 0.5 ? TONE.green : air > 0.3 ? TONE.yellow : TONE.red} />
+        <Label x={540} y={1130} t="ВОЗДУХ" sc={1} col={air > 0.5 ? TONE.green : TONE.red} fs={60} />
+      </g>
     </Frame>
   );
 };
@@ -90,7 +146,7 @@ const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const wall = pop(at(T("Пахнет")));
   const dim = pop(at(T("Крышка")) + 6);
   return (
-    <Frame t="+ 3 мин" title="ЗАКОПАН ЖИВЬЁМ" sub="проснулся в ящике под землёй" tone="red" dot={2} bpm={118} label="тесное пространство" panic={0.3}>
+    <Frame t="+ 3 мин" title="ТЕМНО" sub="пахнет сырой доской и землёй" tone="yellow" dot={2} bpm={118} label="тесное пространство" panic={0.3}>
       <Soil f={f} />
       <Coffin f={f}><InCoffin f={f} /></Coffin>
       <rect x={0} y={300} width={1080} height={950} fill="#000" opacity={0.42} />
@@ -152,13 +208,13 @@ const S5: React.FC<{ dur: number }> = ({ dur }) => {
   const pop = usePop();
   const hit = Math.max(0, Math.sin(f * 0.9));
   const no = pop(at(T("надо")) - 4);
-  const punch = { aR: 70 + hit * 28, eR: 70 - hit * 40, aL: 30, eL: 0, head: 0 };
+  const punch = { aR: 36 + hit * 12, eR: 25, aL: 8, eL: 0, head: 0 };
   return (
     <Frame t="+ 7 мин" title="ПЕРВЫЙ ПОРЫВ" sub="кричать и бить кулаками" tone="red" dot={3} bpm={132} label="паника" panic={1}>
       <Soil f={f} />
       <Coffin f={f} lidShake={hit * 4}><InCoffin f={f} emotion="shock" pose={punch} /></Coffin>
       <Dust f={f} x0={150} x1={950} y0={720} y1={900} n={26} col="#c8a070" speed={2.2} />
-      {[0, 1, 2].map((i) => <circle key={i} cx={560} cy={715} r={30 + ((f * 3 + i * 26) % 80)} fill="none" stroke={TONE.red} strokeWidth={5} opacity={0.7 - ((f * 3 + i * 26) % 80) / 120} />)}
+      
       <Bubble x={300} y={560} t="ААА!" sc={Math.min(1, hit + 0.4)} tail={40} col="#ffdde0" fs={72} />
       <Stamp x={540} y={1060} t="НЕ НАДО" col={TONE.red} sc={no} rot={-6} fs={130} />
     </Frame>
@@ -555,7 +611,7 @@ const S21: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 export const ORDER = [
-  { C: S3, t: 0 }, { C: S5, t: T("Первый") }, { C: S6, t: T("Артёма") },
+  { C: S1, t: 0 }, { C: S2, t: T("тесном") }, { C: S2B, t: T("Паника") }, { C: S3, t: T("Артём") }, { C: S5, t: T("Первый") }, { C: S6, t: T("Артёма") },
   { C: S7, t: T("Правило") }, { C: S8, t: T("Никакого") }, { C: S9, t: T("Правило", 1) }, { C: S10, t: T("Доска") }, { C: S11, t: T("Закрой") }, { C: S12, t: T("Правило", 2) },
   { C: S15, t: T("набирает") }, { C: S17, t: T("Сверху") }, { C: S18, t: T("Артём", 1) },
   { C: S19, t: T("Его") }, { C: S20, t: T("ответили") }, { C: S21, t: T("потом") },

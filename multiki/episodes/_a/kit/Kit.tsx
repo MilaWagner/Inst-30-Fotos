@@ -106,8 +106,8 @@ export const Closeup: React.FC<{ look: Look; cx: number; cy: number; size: numbe
 // лежит на спине: голова слева, ноги справа
 export const Lying: React.FC<{ look: Look; x: number; y: number; s: number; f: number; emotion?: any; lid?: number; pose?: Partial<Pose>; fat?: number }> = ({ look, x, y, s, f, emotion = "calm", lid = 0, pose, fat }) => {
   const base = P.idle(f);
-  const p: Pose = { ...base, head: 90 + (pose?.head ?? 0), bob: 0, lean: 0, ...pose } as Pose;
-  p.head = 90 + (pose?.head ?? 0);
+  const p: Pose = { ...base, head: pose?.head ?? 0, bob: 0, lean: 0, ...pose } as Pose;
+  p.head = pose?.head ?? 0;
   return (
     <g transform={`rotate(-90 ${x} ${y})`}>
       <Figure look={look} x={x} y={y} s={s} pose={p} emotion={emotion} f={f} shadow={false} lid={lid} fat={fat} />
