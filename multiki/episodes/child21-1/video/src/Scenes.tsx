@@ -257,10 +257,11 @@ export const S4: React.FC<{ dur: number }> = ({ dur }) => {
           <rect width={210} height={570} rx={14} fill="#bfe6f5" stroke={INK} strokeWidth={7} />
           <rect x={104} y={0} width={4} height={570} fill={INK} />
           {/* шлагбаум-решётка закрывается */}
-          <g transform={`translate(0 ${(1 - close) * -570})`}>
+          <clipPath id="dclip"><rect width={210} height={570} /></clipPath>
+          <g clipPath="url(#dclip)"><g transform={`translate(0 ${(1 - close) * -570})`}>
             <rect width={210} height={570} rx={14} fill="#555a66" fillOpacity={0.92} stroke={INK} strokeWidth={7} />
             {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M 0 ${i * 90} L 210 ${i * 90 + 70}`} stroke="#ffd166" strokeWidth={14} opacity={0.8} />)}
-          </g>
+          </g></g>
         </g>
         {/* громкоговоритель */}
         <g transform={`translate(430 470) scale(${spk})`} opacity={Math.min(1, spk * 1.6)}>
