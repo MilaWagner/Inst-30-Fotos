@@ -186,7 +186,7 @@ export const S2: React.FC<{ dur: number }> = ({ dur }) => {
         <Flame x={190} y={980} s={1.5 * Math.min(1, fl + 0.4)} f={f} />
         <Flame x={110} y={1030} s={1} f={f + 5} />
         <Flame x={290} y={1040} s={0.9} f={f + 9} />
-        <g transform={`translate(800 470) scale(${cl})`} opacity={Math.min(1, cl * 1.6)}>
+        <g transform={`translate(780 370) scale(${cl})`} opacity={Math.min(1, cl * 1.6)}>
           <rect x={-250} y={-70} width={500} height={140} rx={34} fill="#ffd166" stroke={INK} strokeWidth={8} />
           <text y={22} textAnchor="middle" fontFamily={FONT} fontSize={62} fill={INK}>ДЫМ ОПАСНЕЕ</text>
         </g>
@@ -317,7 +317,7 @@ export const S6: React.FC<{ dur: number }> = ({ dur }) => {
             <path d="M -30 8 H 30 M -24 26 H 24" stroke="#fff" strokeWidth={4} opacity={0.6} />
           </g>
         </g>
-        <g transform={`translate(790 700) scale(${pop(at(T("дыму")))})`}>
+        <g transform={`translate(790 560) scale(${pop(at(T("дыму")))})`}>
           <rect x={-220} y={-70} width={440} height={140} rx={32} fill="#ffd166" stroke={INK} strokeWidth={8} />
           <path d="M -150 -30 V 30 M -180 6 L -150 38 L -120 6" stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <text x={40} y={22} textAnchor="middle" fontFamily={FONT} fontSize={58} fill={INK}>ПРИГНИСЬ</text>
@@ -342,23 +342,23 @@ export const S7: React.FC<{ dur: number }> = ({ dur }) => {
       <Mall id="m7" f={f} smoke={0} glow={0} />
       <Svg>
         <rect width={W} height={H} fill="#0b1220" opacity={0.55} />
-        <g transform={`translate(540 520) scale(${Math.max(0.01, pop(4))})`}>
+        <g transform={`translate(540 380) scale(${Math.max(0.01, pop(4))})`}>
           <text textAnchor="middle" fontFamily={FONT} fontSize={44} fill="#ffd166" stroke={INK} strokeWidth={12} paintOrder="stroke">В СЛЕДУЮЩЕМ ВИДЕО</text>
         </g>
-        <g transform={`translate(540 640) scale(${a})`} opacity={Math.min(1, a * 1.6)}>
+        <g transform={`translate(540 500) scale(${a})`} opacity={Math.min(1, a * 1.6)}>
           <rect x={-420} y={-70} width={840} height={150} rx={34} fill="#ffd166" stroke={INK} strokeWidth={8} />
           <text y={-6} textAnchor="middle" fontFamily={FONT} fontSize={52} fill={INK}>ПОТЕРЯЛСЯ РЕБЁНОК</text>
           <text y={50} textAnchor="middle" fontFamily={FONT} fontSize={52} fill={INK}>В ТОЛПЕ</text>
         </g>
-        <g transform={`translate(300 900) scale(${b})`} opacity={Math.min(1, b * 1.6)}>
+        <g transform={`translate(250 660) scale(${b * 0.8})`} opacity={Math.min(1, b * 1.6)}>
           <rect x={-220} y={-44} width={440} height={88} rx={30} fill="#4cd37b" stroke={INK} strokeWidth={7} />
           <text y={18} textAnchor="middle" fontFamily={FONT} fontSize={46} fill={INK}>ПЕРЕШЛИ</text>
         </g>
-        <g transform={`translate(780 900) scale(${c})`} opacity={Math.min(1, c * 1.6)}>
+        <g transform={`translate(830 660) scale(${c * 0.8})`} opacity={Math.min(1, c * 1.6)}>
           <rect x={-220} y={-44} width={440} height={88} rx={30} fill="#ff5a4d" stroke={INK} strokeWidth={7} />
           <text y={18} textAnchor="middle" fontFamily={FONT} fontSize={46} fill="#fff">ПОДПИШИСЬ</text>
         </g>
-        <G xc={540} s={0.85} emotion="relieved" action="wave" />
+        <G xc={540} s={0.7} emotion="relieved" action="wave" />
       </Svg>
     </Cam>
   );
