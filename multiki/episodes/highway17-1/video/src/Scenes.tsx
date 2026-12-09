@@ -163,8 +163,8 @@ const Car: React.FC<CarProps> = ({ x, y, s = 1.2, color = "#cfd3dc", lights = fa
       <rect x={-188} y={-92} width={12} height={22} rx={5} fill={hazard > 0 || lights ? "#ff3b3b" : "#7a2a2a"} stroke={INK} strokeWidth={3} />
       {hazard > 0 && (
         <>
-          <circle cx={182} cy={-84} r={blink ? 46 : 8} fill="#ffa02e" opacity={blink ? 0.55 : 0} />
-          <circle cx={-182} cy={-84} r={blink ? 46 : 8} fill="#ffa02e" opacity={blink ? 0.55 : 0} />
+          <circle cx={182} cy={-84} r={blink ? 46 : 8} fill="#ffa02e" opacity={blink ? 0.3 : 0} />
+          <circle cx={-182} cy={-84} r={blink ? 46 : 8} fill="#ffa02e" opacity={blink ? 0.3 : 0} />
           <rect x={174} y={-96} width={14} height={14} rx={4} fill={blink ? "#ffb347" : "#7a5a2a"} stroke={INK} strokeWidth={3} />
           <rect x={-190} y={-96} width={14} height={14} rx={4} fill={blink ? "#ffb347" : "#7a5a2a"} stroke={INK} strokeWidth={3} />
         </>
@@ -416,18 +416,18 @@ export const S8: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const pop = usePop();
   const behindT = at(T("ограждение,"));
-  const heroX = interpolate(f, [behindT - 20, behindT + 14], [640, 520], { ...clamp, easing: out });
+  const heroX = interpolate(f, [behindT - 20, behindT + 14], [300, 300], { ...clamp, easing: out });
   const evac = pop(at(T("эвакуатор.")) - 4);
   const passX = interpolate(f, [0, 700], [-500, 1700], clamp);
   return (
     <Cam dur={dur} z0={1} z1={1.07} oy={1000}>
       <NightRoad id="s8" front={<Car x={passX} y={LANE + 30} s={1.6} color="#9a6b52" lights />}>
         <G xc={heroX} s={0.5} ground={RAIL_Y + 18} look={KOSTYA_VEST} emotion="relieved" action={f > behindT + 20 ? "phone" : "idle"} speak />
-        <G xc={heroX + 120} s={0.4} ground={RAIL_Y + 18} look={ANYA} emotion="calm" action="idle" />
+        <G xc={heroX + 110} s={0.4} ground={RAIL_Y + 18} look={ANYA} emotion="calm" action="idle" />
       </NightRoad>
       <Svg>
-        <Sign x={110} y={SHOULDER + 40} sc={1} s={1.1} />
-        <Car x={400} y={SHOULDER + 30} s={1.5} hazard={1} />
+        <Sign x={110} y={SHOULDER + 50} sc={1} s={1.3} />
+        <Car x={730} y={SHOULDER + 30} s={1.4} hazard={1} />
         <Tag x={540} y={470} t="ЗА ОГРАЖДЕНИЕМ" sc={pop(behindT - 2)} col="#4cd37b" size={64} />
         <g transform={`translate(850 560) scale(${evac})`} opacity={evac > 0.02 ? 1 : 0}>
           <rect x={-120} y={-80} width={240} height={160} rx={30} fill="#ffcc29" stroke={INK} strokeWidth={8} />
@@ -495,9 +495,9 @@ export const S10: React.FC<{ dur: number }> = ({ dur }) => {
         <rect width={W} height={H} fill="url(#g10)" />
         {Array.from({ length: 24 }).map((_, i) => <circle key={i} cx={(i * 337) % W} cy={((i * 211) % 900) + 100} r={2 + (i % 3)} fill="#fff" opacity={0.3 + 0.4 * Math.abs(Math.sin(f / 12 + i))} />)}
         <g transform={`translate(540 400) scale(${0.6 + a * 0.4})`}>
-          <rect x={-440} y={-120} width={880} height={260} rx={40} fill="#4cd37b" stroke={INK} strokeWidth={8} />
+          <rect x={-480} y={-120} width={960} height={260} rx={40} fill="#4cd37b" stroke={INK} strokeWidth={8} />
           <text y={-24} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>ПЕРЕШЛИ ТОМУ,</text>
-          <text y={70} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>КТО ЕЗДИТ ПО ТРАССАМ</text>
+          <text y={70} textAnchor="middle" fontFamily={FONT} fontSize={64} fill={INK}>КТО ЕЗДИТ ПО ТРАССАМ</text>
         </g>
         <g transform={`translate(540 ${640 + sh}) scale(${b})`} opacity={b > 0 ? 1 : 0}>
           <rect x={-330} y={-80} width={660} height={160} rx={34} fill="#ff4d4d" stroke={INK} strokeWidth={8} />
