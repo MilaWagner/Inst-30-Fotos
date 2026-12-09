@@ -240,6 +240,13 @@ export const Hero: React.FC<{
               <path d="M 118 50 Q 150 22 196 40 Q 150 44 130 82 Z" fill="#fff" opacity={0.14} />
             </>
           )}
+          {look.cap && (
+            <>
+              <path d="M 78 100 Q 80 -4 200 -4 Q 320 -4 322 100 Q 200 62 78 100 Z" fill={look.cap} stroke={INK} strokeWidth={5} />
+              <path d="M 150 86 Q 320 60 372 112 Q 330 128 190 112 Z" fill={look.cap} stroke={INK} strokeWidth={5} />
+              <path d="M 120 20 Q 160 4 210 12" fill="none" stroke="#fff" strokeWidth={6} opacity={0.2} strokeLinecap="round" />
+            </>
+          )}
           {eye(140)}
           {eye(260)}
           {look.lashes && <path d="M 112 122 L 100 112 M 124 112 L 118 98 M 288 122 L 300 112 M 276 112 L 282 98" stroke={INK} strokeWidth={5} strokeLinecap="round" />}

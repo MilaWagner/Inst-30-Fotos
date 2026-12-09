@@ -12,7 +12,7 @@ export const RemotionRoot: React.FC = () => (
     width={1080}
     height={1920}
     fps={FPS}
-    durationInFrames={FPS * 32}
+    durationInFrames={FPS * 38}
     calculateMetadata={async () => ({
       durationInFrames: Math.ceil((await getAudioDurationInSeconds(staticFile("voice.mp3"))) * FPS) + 36,
     })}

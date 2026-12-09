@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame } from "remotion";
 import { Hero, Look, SceneStart } from "./Hero3";
-import { Cam, Svg, W, H, INK, FONT, out, clamp } from "./Common";
+import { Cam, Svg, W, H, INK, FONT, clamp } from "./Common";
 import timings from "./timings.json";
 
 const WS = (timings as any).words as { w: string; s: number; e: number }[];
@@ -12,16 +12,16 @@ export const T = (w: string, n = 0): number => {
   return WS[k].s;
 };
 
-export const HUD_LABEL = "ПОТЕРЯЛСЯ В ЛЕСУ";
-export const HUD_COLOR = "#ffd166";
-export const VIG = (p: number) => `rgba(6,14,8,${p})`;
-export const ANCHORS = ["Пойдёшь", "Ты", "Первое", "Второе", "Третье", "Четвёртое", "В", "Перешли"];
+export const HUD_LABEL = "ЛЁД ТРЕЩИТ";
+export const HUD_COLOR = "#7fd8ff";
+export const VIG = (p: number) => `rgba(8,18,34,${p})`;
+export const ANCHORS = ["Лёд", "Треск", "Первое", "Второе", "Третье", "Четвёртое", "В", "Перешли"];
 
 const FPS = 30;
 const GROUND = 1190;
 
-// Новый герой: турист в оранжевой куртке, борода
-const TOUR: Look = { skin: "#e9b98f", skinShade: "#c78d62", hair: "#2b2118", top: "#e8651a", topDark: "#b84a0c", pants: "#4d5a3a", beard: "#3a2a1c" };
+// Новый герой: пожилой рыбак, бирюзовая куртка, седая борода
+const FISH: Look = { skin: "#e8b48c", skinShade: "#c48660", hair: "#d9d9de", top: "#1f9bb0", topDark: "#146a7c", pants: "#3a3f5c", beard: "#c9c9d0" };
 
 const useAt = () => {
   const start = React.useContext(SceneStart);
@@ -33,10 +33,9 @@ const usePop = () => {
 };
 
 const G: React.FC<{ xc: number; s?: number; ground?: number; emotion?: any; action?: any; flip?: boolean; speak?: boolean; prev?: any; switchAt?: number }> = ({ xc, s = 0.85, ground = GROUND, emotion = "calm", action = "idle", flip, speak = true, prev, switchAt }) => (
-  <Hero emotion={emotion} action={action} look={TOUR} x={xc - 200 * s} y={ground - 728 * s + 8} scale={s} flip={flip} speak={speak} prev={prev} switchAt={switchAt} />
+  <Hero emotion={emotion} action={action} look={FISH} x={xc - 200 * s} y={ground - 728 * s + 8} scale={s} flip={flip} speak={speak} prev={prev} switchAt={switchAt} />
 );
 
-// ---------- прогресс «4 дела» ----------
 const Progress: React.FC<{ step: number }> = ({ step }) => {
   const f = useCurrentFrame();
   return (
@@ -45,7 +44,7 @@ const Progress: React.FC<{ step: number }> = ({ step }) => {
         const done = n < step, act = n === step;
         const sc = act ? 1 + Math.sin(f / 5) * 0.06 : 1;
         return (
-          <div key={n} style={{ width: 54, height: 54, borderRadius: 27, transform: `scale(${sc})`, background: done ? "#4cd37b" : act ? "#ffd166" : "rgba(255,255,255,0.22)", border: `3px solid ${INK}`, color: INK, fontFamily: FONT, fontSize: 30, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div key={n} style={{ width: 54, height: 54, borderRadius: 27, transform: `scale(${sc})`, background: done ? "#4cd37b" : act ? "#ffd166" : "rgba(255,255,255,0.3)", border: `3px solid ${INK}`, color: INK, fontFamily: FONT, fontSize: 30, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {done ? <svg width={34} height={34} viewBox="-16 -16 32 32"><path d="M -10 0 L -3 8 L 11 -9" stroke={INK} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> : n}
           </div>
         );
@@ -54,58 +53,65 @@ const Progress: React.FC<{ step: number }> = ({ step }) => {
   );
 };
 
-// ---------- лес ----------
-const Pine: React.FC<{ x: number; y: number; h: number; c1: string; c2: string }> = ({ x, y, h, c1, c2 }) => (
+// ---------- зимний водоём ----------
+const Pine: React.FC<{ x: number; y: number; h: number }> = ({ x, y, h }) => (
   <g transform={`translate(${x} ${y})`}>
-    <rect x={-h * 0.04} y={-h * 0.2} width={h * 0.08} height={h * 0.2} fill="#3a2a1c" />
+    <rect x={-h * 0.04} y={-h * 0.2} width={h * 0.08} height={h * 0.2} fill="#4a3a30" />
     {[0, 1, 2].map((i) => (
-      <path key={i} d={`M ${-h * (0.3 - i * 0.06)} ${-h * (0.18 + i * 0.26)} L 0 ${-h * (0.52 + i * 0.26)} L ${h * (0.3 - i * 0.06)} ${-h * (0.18 + i * 0.26)} Z`} fill={i % 2 ? c1 : c2} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+      <path key={i} d={`M ${-h * (0.3 - i * 0.06)} ${-h * (0.18 + i * 0.26)} L 0 ${-h * (0.52 + i * 0.26)} L ${h * (0.3 - i * 0.06)} ${-h * (0.18 + i * 0.26)} Z`} fill={i % 2 ? "#ffffff" : "#3f7d6a"} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
     ))}
   </g>
 );
 
-const ROW = (seed: number, n: number, span: number) => Array.from({ length: n }, (_, i) => ({ x: ((i * 173 + seed * 91) % span) - 60, k: ((i * 37 + seed * 13) % 10) / 10 }));
-const FAR = ROW(1, 9, 1300);
-const MID = ROW(2, 7, 1300);
-const NEAR = ROW(3, 5, 1400);
+const CRACKS = [
+  "M 540 1330 L 500 1260 L 540 1200 L 470 1130 L 420 1070",
+  "M 540 1330 L 600 1270 L 580 1200 L 660 1150 L 700 1090",
+  "M 500 1260 L 400 1250 L 330 1200",
+  "M 600 1270 L 720 1290 L 800 1250",
+  "M 540 1200 L 560 1120 L 520 1050",
+];
 
-const Forest: React.FC<{ id: string; f: number; dusk?: number; drift?: number; trail?: number; fog?: number }> = ({ id, f, dusk = 0, drift = 0, trail = 1, fog = 0 }) => {
-  const sk1 = dusk > 0.5 ? "#3b3a5c" : "#8fc9a0";
-  const sk2 = dusk > 0.5 ? "#e08a4a" : "#d8efc8";
-  const wrap = (x: number, par: number) => ((x - drift * par + 1500) % 1400) - 100;
+const Lake: React.FC<{ id: string; f: number; crack?: number; dusk?: number; shoreR?: boolean; snow?: boolean }> = ({ id, f, crack = 0, dusk = 0, shoreR = true, snow = true }) => {
+  const s1 = dusk ? "#5a6a9a" : "#a9d6ee";
+  const s2 = dusk ? "#f0a878" : "#eaf7ff";
   return (
     <Svg>
       <defs>
-        <linearGradient id={id + "s"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sk1} /><stop offset="1" stopColor={sk2} /></linearGradient>
-        <linearGradient id={id + "g"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={dusk > 0.5 ? "#26402c" : "#4d8a3a"} /><stop offset="1" stopColor={dusk > 0.5 ? "#10201a" : "#2f5a2a"} /></linearGradient>
+        <linearGradient id={id + "s"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={s1} /><stop offset="1" stopColor={s2} /></linearGradient>
+        <linearGradient id={id + "i"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={dusk ? "#7f93bd" : "#cdeefc"} /><stop offset="1" stopColor={dusk ? "#4e5f8a" : "#8fcbe6"} /></linearGradient>
       </defs>
       <rect width={W} height={H} fill={`url(#${id}s)`} />
-      <circle cx={820} cy={560} r={90} fill={dusk > 0.5 ? "#ffb066" : "#fff6c8"} opacity={0.8} />
-      {FAR.map((t, i) => <Pine key={"f" + i} x={wrap(t.x, 0.2)} y={900} h={420 + t.k * 120} c1={dusk > 0.5 ? "#2c3d38" : "#5f9c6a"} c2={dusk > 0.5 ? "#24332f" : "#4f8a5c"} />)}
-      <rect y={900} width={W} height={H - 900} fill={`url(#${id}g)`} />
-      {MID.map((t, i) => <Pine key={"m" + i} x={wrap(t.x, 0.5)} y={1010} h={620 + t.k * 140} c1={dusk > 0.5 ? "#1f3a2b" : "#3f7d44"} c2={dusk > 0.5 ? "#193023" : "#336c3a"} />)}
-      {/* тропа */}
-      <path d={`M ${540 - 200 * trail} ${H} L ${540 - 14} 1000 L ${540 + 14} 1000 L ${540 + 200 * trail} ${H} Z`} fill="#b8935a" opacity={0.85 * trail} />
-      {NEAR.map((t, i) => <Pine key={"n" + i} x={wrap(t.x, 1)} y={1330 + (i % 2) * 40} h={900 + t.k * 160} c1={dusk > 0.5 ? "#16301f" : "#2f6a38"} c2={dusk > 0.5 ? "#112619" : "#275a31"} />)}
-      {fog > 0 && [0, 1, 2].map((i) => <ellipse key={i} cx={300 + i * 300 + Math.sin(f / 30 + i) * 40} cy={1000 + i * 120} rx={420} ry={60} fill="#fff" opacity={fog * 0.25} />)}
+      <circle cx={230} cy={520} r={80} fill={dusk ? "#ffb066" : "#fffbe0"} opacity={0.85} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <Pine key={i} x={90 + i * 190} y={930} h={380 + (i % 3) * 70} />)}
+      <rect y={930} width={W} height={H - 930} fill={`url(#${id}i)`} />
+      <path d={`M 0 930 H ${W}`} stroke="#fff" strokeWidth={10} />
+      {[0, 1, 2].map((i) => <path key={i} d={`M ${120 + i * 330} ${1020 + i * 90} q 90 -26 190 0`} stroke="#fff" strokeWidth={8} fill="none" opacity={0.5} strokeLinecap="round" />)}
+      {shoreR && (
+        <g>
+          <path d={`M 840 ${H} L 900 1060 Q 1000 1020 ${W + 20} 1030 L ${W + 20} ${H} Z`} fill="#f7fbff" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <Pine x={990} y={1060} h={360} />
+        </g>
+      )}
+      {CRACKS.map((d, i) => {
+        const p = Math.max(0, Math.min(1, crack * 1.4 - i * 0.18));
+        return (
+          <g key={i}>
+            <path d={d} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} stroke={INK} strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={d} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} stroke="#ffffff" strokeWidth={5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+      })}
+      {snow && [...Array(14)].map((_, i) => <circle key={i} cx={(i * 211 + f * (1 + (i % 3) * 0.5)) % W} cy={(i * 137 + f * (2 + (i % 4))) % 900} r={5 + (i % 3) * 2} fill="#fff" opacity={0.8} />)}
     </Svg>
   );
 };
 
-// ---------- знаки ----------
 const No: React.FC<{ x: number; y: number; r: number; sc: number }> = ({ x, y, r, sc }) => (
   <g transform={`translate(${x} ${y}) scale(${sc})`} opacity={Math.min(1, sc * 1.6)}>
     <circle r={r} fill="#ff4d4d" fillOpacity={0.2} stroke={INK} strokeWidth={r * 0.2} />
     <circle r={r} fill="none" stroke="#ff4d4d" strokeWidth={r * 0.12} />
     <path d={`M ${-r * 0.7} ${-r * 0.7} L ${r * 0.7} ${r * 0.7}`} stroke={INK} strokeWidth={r * 0.2} strokeLinecap="round" />
     <path d={`M ${-r * 0.7} ${-r * 0.7} L ${r * 0.7} ${r * 0.7}`} stroke="#ff4d4d" strokeWidth={r * 0.12} strokeLinecap="round" />
-  </g>
-);
-const Tick: React.FC<{ x: number; y: number; sc: number }> = ({ x, y, sc }) => (
-  <g transform={`translate(${x} ${y}) scale(${sc})`} opacity={Math.min(1, sc * 1.6)}>
-    <circle r={80} fill="#4cd37b" stroke={INK} strokeWidth={9} />
-    <path d="M -36 2 L -10 30 L 40 -28" stroke={INK} strokeWidth={18} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M -36 2 L -10 30 L 40 -28" stroke="#fff" strokeWidth={9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
   </g>
 );
 const Label: React.FC<{ x: number; y: number; t: string; sc: number; col?: string; fs?: number }> = ({ x, y, t, sc, col = "#fff", fs = 64 }) => (
@@ -118,78 +124,72 @@ const Arrow: React.FC<{ x: number; y: number; rot: number; sc: number }> = ({ x,
     <path d="M -90 -30 H 20 V -70 L 100 0 L 20 70 V 30 H -90 Z" fill="#ffd166" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
   </g>
 );
+const Foot: React.FC<{ x: number; y: number; op: number }> = ({ x, y, op }) => (
+  <ellipse cx={x} cy={y} rx={34} ry={14} fill="#6f9fb8" stroke={INK} strokeWidth={4} opacity={op} />
+);
 
 // ---------- 1. ХУК ----------
 export const S1: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
+  const crackF = at(T("затрещал"));
   const stopF = at(T("не"));
-  const walking = f < stopF + 6;
-  const ar = pop(at(T("наугад")));
+  const walking = f < stopF + 4;
   const no = pop(stopF);
-  const hx = interpolate(f, [0, stopF + 6], [160, 420], { ...clamp });
+  const hx = interpolate(f, [0, stopF + 4], [180, 470], { ...clamp });
+  const cr = interpolate(f, [crackF, crackF + 40], [0, 1], { ...clamp });
   return (
     <Cam dur={dur} z0={1} z1={1.07} oy={900}>
-      <Forest id="a1" f={f} drift={f * 5} trail={1} />
+      <Lake id="a1" f={f} crack={cr} />
       <Svg>
-        <Arrow x={760} y={620} rot={-35} sc={ar} />
-        <Arrow x={800} y={760} rot={0} sc={ar} />
-        <Arrow x={760} y={900} rot={35} sc={ar} />
-        <Label x={820} y={520} t="?" sc={ar} col="#ffd166" fs={120} />
         <No x={620} y={720} r={230} sc={no} />
-        <G xc={hx} s={0.9} emotion={walking ? "calm" : "scared"} action={walking ? "march" : "idle"} prev="march" switchAt={stopF + 6} />
+        <Label x={540} y={430} t="ТРЕСК!" sc={pop(crackF)} col="#7fd8ff" fs={110} />
+        <G xc={hx} s={0.9} emotion={walking ? "calm" : "scared"} action={walking ? "march" : "idle"} prev="march" switchAt={stopF + 4} />
       </Svg>
     </Cam>
   );
 };
 
-// ---------- 2. причина: потерял тропу, опасности ----------
+// ---------- 2. причина: тонкий лёд, под ним вода ----------
 export const S2: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const tr = interpolate(f, [0, at(T("тропу")) + 10], [1, 0], { ...clamp });
-  const b1 = pop(at(T("овраги")));
-  const b2 = pop(at(T("бурелом")));
-  const b3 = pop(at(T("болото")));
+  const a = pop(at(T("держит")) - 10);
+  const b = pop(at(T("сильнее")) - 14);
+  const w = pop(at(T("ледяная")));
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={900}>
-      <Forest id="a2" f={f} drift={f * 1.2} trail={tr} dusk={0} />
+      <Lake id="a2" f={f} crack={1} />
       <Svg>
-        {/* овраг */}
-        <g transform={`translate(190 560) scale(${b1})`} opacity={Math.min(1, b1 * 1.6)}>
-          <circle r={130} fill="#6b4a2a" stroke={INK} strokeWidth={9} />
-          <path d="M -90 -60 L -20 -10 L -50 20 L 30 70 L 0 100" stroke="#1c1208" strokeWidth={30} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+        <Label x={540} y={520} t="ЛЁД НЕ ДЕРЖИТ" sc={a} col="#fff" fs={84} />
+        <g transform={`translate(840 760) scale(${b})`} opacity={Math.min(1, b * 1.6)}>
+          <circle r={120} fill="#e5413a" fillOpacity={0.25} stroke={INK} strokeWidth={8} />
+          {[-1, 1].map((k) => <path key={k} d={`M ${k * 30 - 30} -50 l 18 40 l -18 40`} stroke="#ff4d4d" strokeWidth={12} fill="none" strokeLinecap="round" />)}
+          <text y={160} textAnchor="middle" fontFamily={FONT} fontSize={50} fill="#fff" stroke={INK} strokeWidth={12} paintOrder="stroke">БЕГ</text>
         </g>
-        {/* бурелом */}
-        <g transform={`translate(540 560) scale(${b2})`} opacity={Math.min(1, b2 * 1.6)}>
-          <circle r={130} fill="#4a3a28" stroke={INK} strokeWidth={9} />
-          <rect x={-100} y={-24} width={200} height={40} rx={20} fill="#8a6038" stroke={INK} strokeWidth={6} transform="rotate(-24)" />
-          <rect x={-100} y={-24} width={200} height={40} rx={20} fill="#a2743f" stroke={INK} strokeWidth={6} transform="rotate(20)" />
-          <rect x={-100} y={-24} width={200} height={40} rx={20} fill="#7a5530" stroke={INK} strokeWidth={6} transform="rotate(75)" />
+        {/* вода под льдом */}
+        <g transform={`translate(540 1700) scale(${w})`} opacity={Math.min(1, w * 1.6)}>
+          <rect x={-190} y={-60} width={380} height={140} rx={30} fill="#1d5f8f" stroke={INK} strokeWidth={8} />
+          {[0, 1, 2].map((i) => <path key={i} d={`M ${-150 + i * 100} ${Math.sin(f / 6 + i) * 6} q 25 -22 50 0`} stroke="#8fd4ff" strokeWidth={8} fill="none" strokeLinecap="round" />)}
+          <text y={-90} textAnchor="middle" fontFamily={FONT} fontSize={46} fill="#8fd4ff" stroke={INK} strokeWidth={12} paintOrder="stroke">ВОДА ПОД ЛЬДОМ</text>
         </g>
-        {/* болото */}
-        <g transform={`translate(890 560) scale(${b3})`} opacity={Math.min(1, b3 * 1.6)}>
-          <circle r={130} fill="#3f4a1f" stroke={INK} strokeWidth={9} />
-          {[0, 1, 2].map((i) => <circle key={i} cx={-50 + i * 50} cy={30 - ((f / 3 + i * 9) % 40)} r={14 + i * 3} fill="#8da83a" stroke={INK} strokeWidth={4} />)}
-          <path d="M -90 50 q 45 -26 90 0 q 45 26 90 0" stroke="#8da83a" strokeWidth={10} fill="none" strokeLinecap="round" />
-        </g>
-        <G xc={540} s={0.82} emotion={f < 30 ? "calm" : "scared"} action="idle" />
+        <G xc={540} s={0.82} emotion={f < 20 ? "calm" : "scared"} action="idle" />
       </Svg>
     </Cam>
   );
 };
 
-// ---------- 3. Остановись ----------
+// ---------- 3. Замри ----------
 export const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const st = pop(at(T("остановись")) - 3);
+  const st = pop(at(T("замри")) - 3);
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={900}>
-      <Forest id="a3" f={f} drift={0} trail={0} />
+      <Lake id="a3" f={f} crack={1} />
       <Svg>
         <g transform={`translate(540 560) scale(${st})`} opacity={Math.min(1, st * 1.6)}>
           <path d="M -90 -218 L 90 -218 L 218 -90 L 218 90 L 90 218 L -90 218 L -218 90 L -218 -90 Z" fill="#e5413a" stroke="#fff" strokeWidth={14} strokeLinejoin="round" />
@@ -203,155 +203,140 @@ export const S3: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-// ---------- телефон ----------
-const Phone: React.FC<{ x: number; y: number; f: number; children: React.ReactNode; sc?: number }> = ({ x, y, f, children, sc = 1 }) => (
-  <g transform={`translate(${x} ${y + Math.sin(f / 14) * 6}) rotate(5) scale(${sc})`}>
-    <rect x={-170} y={-300} width={340} height={600} rx={48} fill="#101018" stroke="#e8e2d6" strokeWidth={8} />
-    <rect x={-148} y={-274} width={296} height={548} rx={30} fill="#1b2438" />
-    {children}
-  </g>
-);
-
-// ---------- 4. 112 ----------
+// ---------- 4. назад по своим следам ----------
 export const S4: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const num = pop(at(T("сто")));
-  const sp = pop(at(T("потерялся")) - 6);
-  const wave = (i: number) => 1 + Math.sin(f / 4 - i) * 0.1;
+  const lab = pop(at(T("следам")) - 6);
+  const t0 = at(T("иди"));
+  const hx = interpolate(f, [t0, t0 + 110], [260, 600], { ...clamp });
+  const prints = [0, 1, 2, 3, 4, 5, 6].map((i) => 220 + i * 62);
   return (
-    <Cam dur={dur} z0={1} z1={1.06} px={-8} oy={900}>
-      <Forest id="a4" f={f} drift={0} trail={0} />
+    <Cam dur={dur} z0={1} z1={1.06} oy={900}>
+      <Lake id="a4" f={f} crack={1} />
       <Svg>
-        <Phone x={770} y={760} f={f}>
-          <text y={30} textAnchor="middle" fontFamily={FONT} fontSize={130} fill="#4cd37b" transform={`scale(${0.7 + num * 0.3})`} opacity={num > 0 ? 1 : 0.15}>112</text>
-          <g transform="translate(0 150)">
-            <circle r={58} fill="#4cd37b" stroke={INK} strokeWidth={6} />
-            <path d="M -22 18 q -10 -30 8 -42 l 14 18 l -10 8 q 6 14 16 20 l 8 -10 l 18 14 q -12 22 -34 14 q -14 -6 -20 -22 z" fill="#fff" />
-            {[1, 2].map((i) => <path key={i} d={`M ${30 + i * 18} ${-24 * wave(i)} Q ${44 + i * 20} 0 ${30 + i * 18} ${24 * wave(i)}`} stroke="#fff" strokeWidth={6} fill="none" strokeLinecap="round" />)}
-          </g>
-        </Phone>
-        <g transform={`translate(330 560) scale(${sp})`} opacity={Math.min(1, sp * 1.6)}>
-          <rect x={-250} y={-64} width={500} height={128} rx={34} fill="#fff" stroke={INK} strokeWidth={8} />
-          <text y={22} textAnchor="middle" fontFamily={FONT} fontSize={52} fill={INK}>«Я ПОТЕРЯЛСЯ»</text>
-        </g>
-        <G xc={320} s={0.82} emotion="determined" action="phone" />
+        {prints.map((x, i) => <Foot key={i} x={x} y={1215 + (i % 2) * 18} op={1} />)}
+        <Label x={420} y={560} t="ПО СВОИМ СЛЕДАМ" sc={lab} col="#ffd166" fs={64} />
+        <Arrow x={760} y={730} rot={0} sc={lab} />
+        <G xc={hx} s={0.82} emotion="determined" action="march" />
       </Svg>
       <Progress step={2} />
     </Cam>
   );
 };
 
-// ---------- 5. один звонок родным, береги заряд ----------
+// ---------- полынья ----------
+const Hole: React.FC<{ x: number; y: number; f: number; sc?: number }> = ({ x, y, f, sc = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${sc})`}>
+    <ellipse rx={250} ry={62} fill="#fff" stroke={INK} strokeWidth={8} />
+    <ellipse rx={220} ry={44} fill="#1d5f8f" />
+    {[0, 1, 2].map((i) => <path key={i} d={`M ${-120 + i * 90} ${Math.sin(f / 5 + i) * 4} q 22 -14 44 0`} stroke="#8fd4ff" strokeWidth={6} fill="none" strokeLinecap="round" />)}
+  </g>
+);
+
+// ---------- 5. провалился: руки на кромку ----------
 export const S5: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const one = pop(at(T("один")));
-  const no = pop(at(T("перезванивать")) - 12);
-  const saved = f > at(T("береги"));
-  const ok = pop(at(T("береги")));
-  const bat = saved ? "#4cd37b" : "#ff6b6b";
+  const a = pop(at(T("раскинь")));
+  const c = pop(at(T("выползай")));
+  const hx = 540;
+  const gy = 1290;
   return (
-    <Cam dur={dur} z0={1} z1={1.06} px={-8} oy={900}>
-      <Forest id="a5" f={f} drift={0} trail={0} />
+    <Cam dur={dur} z0={1} z1={1.06} oy={900}>
+      <Lake id="a5" f={f} crack={1} />
       <Svg>
-        <Phone x={760} y={780} f={f}>
-          <rect x={-90} y={-200} width={170} height={90} rx={14} fill="none" stroke="#fff" strokeWidth={8} />
-          <rect x={80} y={-176} width={16} height={42} rx={5} fill="#fff" />
-          <rect x={-80} y={-190} width={saved ? 120 : 40} height={70} rx={8} fill={bat} />
-          <text y={0} textAnchor="middle" fontFamily={FONT} fontSize={76} fill="#fff" opacity={one > 0 ? 1 : 0.2}>МАМА</text>
-          <text y={90} textAnchor="middle" fontFamily={FONT} fontSize={90} fill="#ffd166" transform={`scale(${0.7 + one * 0.3})`} opacity={one > 0 ? 1 : 0}>1 РАЗ</text>
-        </Phone>
-        <No x={760} y={820} r={190} sc={no} />
-        <Tick x={470} y={470} sc={saved ? ok : 0} />
-        <G xc={310} s={0.82} emotion="calm" action="phone" />
+        <defs>
+          <clipPath id="above"><rect x={0} y={0} width={W} height={gy - 120} /></clipPath>
+        </defs>
+        <Hole x={hx} y={gy - 100} f={f} />
+        <g clipPath="url(#above)">
+          <G xc={hx} s={0.82} ground={gy + 150} emotion="scared" action="panic" />
+        </g>
+        <path d={`M ${hx - 250} ${gy - 100} Q ${hx} ${gy - 20} ${hx + 250} ${gy - 100} L ${hx + 250} ${gy + 40} L ${hx - 250} ${gy + 40} Z`} fill="#1d5f8f" opacity={0.0} />
+        <ellipse cx={hx} cy={gy - 80} rx={218} ry={30} fill="#1d5f8f" opacity={0.85} />
+        <Arrow x={190} y={940} rot={180} sc={a} />
+        <Arrow x={890} y={940} rot={0} sc={a} />
+        <Label x={540} y={520} t="РУКИ НА ЛЁД" sc={a} col="#fff" fs={80} />
+        <Label x={540} y={640} t="ВЫПОЛЗАЙ ГРУДЬЮ" sc={c} col="#ffd166" fs={56} />
       </Svg>
       <Progress step={3} />
     </Cam>
   );
 };
 
-// ---------- костёр ----------
-const Fire: React.FC<{ x: number; y: number; f: number; sc: number }> = ({ x, y, f, sc }) => {
-  const a = Math.sin(f / 3) * 8;
-  const b = Math.sin(f / 4 + 1) * 10;
-  return (
-    <g transform={`translate(${x} ${y}) scale(${sc})`} opacity={Math.min(1, sc * 1.6)}>
-      <ellipse cy={20} rx={190} ry={36} fill="#000" opacity={0.3} />
-      <path d={`M -70 0 Q ${-50 + a} -120 0 -190 Q ${50 + b} -120 70 0 Z`} fill="#ff7a1c" stroke={INK} strokeWidth={6} />
-      <path d={`M -34 0 Q ${-24 + b} -70 0 -112 Q ${24 + a} -70 34 0 Z`} fill="#ffd166" />
-      <rect x={-130} y={-6} width={260} height={36} rx={18} fill="#6b4a2a" stroke={INK} strokeWidth={6} transform="rotate(-8)" />
-      <rect x={-130} y={-6} width={260} height={36} rx={18} fill="#8a6038" stroke={INK} strokeWidth={6} transform="rotate(8)" />
-    </g>
-  );
-};
-
-// ---------- 6. оставайся на месте, сухое место, дрова ----------
+// ---------- 6. помочь другому: ползком, палка, 112 ----------
 export const S6: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const stay = pop(at(T("оставайся")));
-  const dry = pop(at(T("сухое")));
-  const wood = pop(at(T("дрова")));
-  const fire = pop(at(T("костра")));
-  const beam = pop(at(T("найдут")));
+  const crawl = interpolate(f, [at(T("ползи")), at(T("подай"))], [100, 360], { ...clamp });
+  const stick = pop(at(T("палку")));
+  const num = pop(at(T("сто")));
+  const gy = 1250;
+  const wob = Math.sin(f / 5) * 4;
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={900}>
-      <Forest id="a6" f={f} drift={0} trail={0} dusk={1} />
+      <Lake id="a6" f={f} crack={1} shoreR={false} />
       <Svg>
-        <g transform={`translate(540 520) scale(${stay})`} opacity={Math.min(1, stay * 1.6)}>
-          <rect x={-330} y={-80} width={660} height={160} rx={40} fill="#ffd166" stroke={INK} strokeWidth={8} />
-          <text y={26} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>ЖДИ НА МЕСТЕ</text>
+        <Hole x={800} y={gy - 40} f={f} sc={0.85} />
+        {/* пострадавший в полынье */}
+        <g transform={`translate(800 ${gy - 90 + wob})`}>
+          <circle r={50} fill="#efc09a" stroke={INK} strokeWidth={5} />
+          <path d="M -50 -8 Q 0 -70 50 -8 Q 0 -34 -50 -8 Z" fill="#6a6e78" stroke={INK} strokeWidth={4} />
+          <circle cx={-16} cy={0} r={6} fill={INK} />
+          <circle cx={16} cy={0} r={6} fill={INK} />
+          <path d="M -12 22 Q 0 14 12 22" stroke={INK} strokeWidth={4} fill="none" />
+          <path d="M -80 30 L -50 -60" stroke="#efc09a" strokeWidth={22} strokeLinecap="round" />
+          <path d="M 80 30 L 56 -70" stroke="#efc09a" strokeWidth={22} strokeLinecap="round" />
         </g>
-        <g transform={`translate(190 1060) scale(${dry})`} opacity={Math.min(1, dry * 1.6)}>
-          <ellipse rx={150} ry={46} fill="#8a6a40" stroke={INK} strokeWidth={6} />
-          <circle cy={-130} r={52} fill="#ffd166" stroke={INK} strokeWidth={6} />
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path key={i} d={`M ${Math.cos(i * 0.785) * 66} ${-130 + Math.sin(i * 0.785) * 66} L ${Math.cos(i * 0.785) * 86} ${-130 + Math.sin(i * 0.785) * 86}`} stroke="#ffd166" strokeWidth={8} strokeLinecap="round" />)}
-        </g>
-        {wood > 0 && fire < 0.05 && (
-          <g transform={`translate(800 1140) scale(${wood})`}>
-            {[-1, 0, 1].map((i) => <rect key={i} x={-120} y={-28 + i * 30} width={240} height={30} rx={15} fill={i % 2 ? "#a2743f" : "#8a6038"} stroke={INK} strokeWidth={5} />)}
+        <ellipse cx={800} cy={gy - 50} rx={190} ry={26} fill="#1d5f8f" opacity={0.85} />
+        {/* спасатель лёжа */}
+        <g transform={`translate(${crawl} 0)`}>
+          <g transform={`rotate(-90 ${200} ${gy - 120})`}>
+            <G xc={200} s={0.55} ground={gy + 40} emotion="determined" action="idle" />
           </g>
-        )}
-        <Fire x={800} y={1140} f={f} sc={fire} />
-        {/* лучи спасателей */}
-        <g opacity={beam * 0.75}>
-          <path d="M 1080 700 L 760 1000 L 900 1060 Z" fill="#fff6c8" opacity={0.35} />
-          <circle cx={1050} cy={690} r={22} fill="#fff6c8" />
+          {stick > 0 && <line x1={150} y1={gy - 110} x2={150 + 340 * stick} y2={gy - 112} stroke="#8a6038" strokeWidth={16} strokeLinecap="round" />}
         </g>
-        <G xc={440} s={0.82} emotion={f < at(T("найдут")) ? "calm" : "relieved"} action="idle" />
+        <g transform={`translate(340 640) scale(${num})`} opacity={Math.min(1, num * 1.6)}>
+          <rect x={-250} y={-90} width={500} height={180} rx={40} fill="#4cd37b" stroke={INK} strokeWidth={8} />
+          <text y={-6} textAnchor="middle" fontFamily={FONT} fontSize={52} fill={INK}>ЗВОНИ</text>
+          <text y={64} textAnchor="middle" fontFamily={FONT} fontSize={86} fill={INK}>112</text>
+        </g>
+        <Label x={760} y={560} t="ПОЛЗИ" sc={pop(at(T("ползи")))} col="#ffd166" fs={72} />
       </Svg>
       <Progress step={4} />
     </Cam>
   );
 };
 
-// ---------- 7. следующее видео: туман в горах ----------
+// ---------- 7. следующее видео: гроза в открытом поле ----------
 export const S7: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const pop = usePop();
   const a = pop(4);
   const b = pop(16);
+  const flash = f % 46 < 3 ? 0.5 : 0;
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={800}>
       <Svg>
         <defs>
-          <linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#53647e" /><stop offset="1" stopColor="#c9d3de" /></linearGradient>
+          <linearGradient id="g7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2f4a" /><stop offset="1" stopColor="#6d7aa0" /></linearGradient>
         </defs>
         <rect width={W} height={H} fill="url(#g7)" />
-        <path d="M -40 1100 L 220 640 L 380 820 L 600 520 L 860 880 L 1000 700 L 1120 1100 Z" fill="#4b5a70" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-        <path d="M 600 520 L 540 640 L 600 610 L 660 650 Z" fill="#fff" />
-        {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={200 + i * 260 + Math.sin(f / 25 + i) * 50} cy={900 + i * 90} rx={380} ry={70} fill="#fff" opacity={0.62} />)}
-        <rect y={1200} width={W} height={H - 1200} fill="#c9d3de" opacity={0.7} />
+        {[0, 1, 2].map((i) => <ellipse key={i} cx={220 + i * 320 + Math.sin(f / 30 + i) * 30} cy={760 + (i % 2) * 70} rx={300} ry={90} fill="#3b4060" stroke={INK} strokeWidth={5} />)}
+        <path d="M 640 840 L 590 1000 L 650 1000 L 570 1180 L 700 990 L 640 990 L 690 840 Z" fill="#ffe36b" stroke={INK} strokeWidth={5} strokeLinejoin="round" opacity={f % 46 < 14 ? 1 : 0.15} />
+        <rect y={1200} width={W} height={H - 1200} fill="#4f7a3e" />
+        <path d="M 0 1200 Q 540 1150 1080 1200 L 1080 1240 L 0 1240 Z" fill="#5f8f4a" />
         <G xc={540} s={0.7} ground={1400} emotion="scared" action="idle" speak={false} />
+        <rect width={W} height={H} fill="#fff" opacity={flash} />
         <g transform={`translate(540 290) scale(${0.6 + a * 0.4})`}>
           <text textAnchor="middle" fontFamily={FONT} fontSize={74} fill="#fff" stroke={INK} strokeWidth={16} paintOrder="stroke">В СЛЕДУЮЩЕМ ВИДЕО</text>
         </g>
         <g transform={`translate(540 430) scale(${0.6 + b * 0.4})`}>
-          <text textAnchor="middle" fontFamily={FONT} fontSize={96} fill="#ffd166" stroke={INK} strokeWidth={20} paintOrder="stroke">ТУМАН В ГОРАХ</text>
+          <text textAnchor="middle" fontFamily={FONT} fontSize={80} fill="#ffd166" stroke={INK} strokeWidth={20} paintOrder="stroke">ГРОЗА В ПОЛЕ</text>
         </g>
       </Svg>
     </Cam>
@@ -368,12 +353,12 @@ export const S8: React.FC<{ dur: number }> = ({ dur }) => {
   const sh = Math.sin(f / 6) * 6;
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={700}>
-      <Forest id="a8" f={f} drift={0} trail={0} dusk={1} />
+      <Lake id="a8" f={f} crack={0} dusk={1} snow={false} shoreR={false} />
       <Svg>
         <g transform={`translate(540 420) scale(${0.6 + a * 0.4})`}>
           <rect x={-450} y={-130} width={900} height={280} rx={40} fill="#4cd37b" stroke={INK} strokeWidth={8} />
-          <text y={-20} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>ПЕРЕШЛИ ТОМУ,</text>
-          <text y={80} textAnchor="middle" fontFamily={FONT} fontSize={62} fill={INK}>КТО ХОДИТ В ЛЕС</text>
+          <text y={-20} textAnchor="middle" fontFamily={FONT} fontSize={72} fill={INK}>ПЕРЕШЛИ РЫБАКУ</text>
+          <text y={80} textAnchor="middle" fontFamily={FONT} fontSize={44} fill={INK}>И ТОМУ, КТО ХОДИТ ПО ЛЬДУ</text>
         </g>
         <g transform={`translate(540 ${680 + sh}) scale(${b})`} opacity={b > 0 ? 1 : 0}>
           <rect x={-330} y={-80} width={660} height={160} rx={34} fill="#ff4d4d" stroke={INK} strokeWidth={8} />
@@ -390,31 +375,28 @@ export const ORDER: React.FC<{ dur: number }>[] = [S1, S2, S3, S4, S5, S6, S7, S
 type Ev = { f: string; t: number; vol: number };
 export const makeEvents = (TT: (i: number) => number): Ev[] => {
   const steps: Ev[] = [];
-  for (let i = 0; i < 4; i++) steps.push({ f: `footstep_grass_00${i % 4}`, t: 0.2 + i * 0.36, vol: 0.7 });
+  for (let i = 0; i < 4; i++) steps.push({ f: `footstep_snow_00${i % 4}`, t: 0.2 + i * 0.4, vol: 0.7 });
+  for (let i = 0; i < 3; i++) steps.push({ f: `footstep_snow_00${i % 4}`, t: T("иди") + 0.2 + i * 0.8, vol: 0.5 });
   return [
     ...steps,
-    { f: "thud", t: 0, vol: 0.7 },
-    { f: "error", t: T("не"), vol: 0.5 },
-    { f: "rustle", t: T("тропу"), vol: 0.6 },
-    { f: "crack", t: T("овраги"), vol: 0.6 },
-    { f: "impactWood_heavy_000", t: T("бурелом"), vol: 0.6 },
-    { f: "impactSoft_heavy_000", t: T("болото"), vol: 0.7 },
-    { f: "impact", t: T("остановись") - 0.05, vol: 0.6 },
+    { f: "impactGlass_heavy_000", t: T("затрещал"), vol: 0.6 },
+    { f: "crack", t: T("затрещал") + 0.25, vol: 0.5 },
+    { f: "error", t: T("не"), vol: 0.45 },
+    { f: "impactGlass_light_000", t: T("треск"), vol: 0.5 },
+    { f: "crumble", t: T("сильнее"), vol: 0.35 },
+    { f: "slime", t: T("ледяная"), vol: 0.4 },
+    { f: "impact", t: T("замри") - 0.05, vol: 0.55 },
     { f: "ding", t: TT(2) + 0.3, vol: 0.4 },
+    { f: "ding", t: TT(3) + 0.3, vol: 0.4 },
+    { f: "snap", t: T("следам"), vol: 0.45 },
+    { f: "impactGlass_medium_000", t: T("провалился"), vol: 0.5 },
+    { f: "impactSoft_heavy_000", t: T("провалился") + 0.15, vol: 0.7 },
+    { f: "dive", t: T("раскинь"), vol: 0.3 },
+    { f: "ding", t: TT(4) + 0.3, vol: 0.4 },
+    { f: "rustle", t: T("ползи"), vol: 0.5 },
+    { f: "knock1", t: T("палку"), vol: 0.5 },
     { f: "click", t: T("сто"), vol: 0.5 },
     { f: "notify", t: T("двенадцать") + 0.1, vol: 0.5 },
-    { f: "confirm", t: T("потерялся") + 0.5, vol: 0.4 },
-    { f: "ding", t: TT(3) + 0.3, vol: 0.4 },
-    { f: "tick", t: T("раз"), vol: 0.5 },
-    { f: "error", t: T("перезванивать") - 0.2, vol: 0.5 },
-    { f: "confirm", t: T("береги"), vol: 0.5 },
-    { f: "ding", t: TT(4) + 0.3, vol: 0.4 },
-    { f: "impactBell_heavy_000", t: T("оставайся"), vol: 0.35 },
-    { f: "pop", t: T("сухое"), vol: 0.5 },
-    { f: "knock1", t: T("дрова"), vol: 0.6 },
-    { f: "impactWood_heavy_000", t: T("дрова") + 0.12, vol: 0.5 },
-    { f: "snap", t: T("костра"), vol: 0.6 },
-    { f: "chime", t: T("найдут"), vol: 0.45 },
     { f: "whoosh", t: TT(6) + 0.05, vol: 0.5 },
     { f: "riser", t: TT(6) + 0.25, vol: 0.3 },
     { f: "ding", t: T("подпишись"), vol: 0.5 },
