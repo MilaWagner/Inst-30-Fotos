@@ -87,8 +87,8 @@ const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const wall = pop(at(T("Локти")));
-  const dim = pop(at(T("Крышка", 1)) + 6);
+  const wall = pop(at(T("Пахнет")));
+  const dim = pop(at(T("Крышка")) + 6);
   return (
     <Frame t="+ 3 мин" title="ТЕМНО" sub="пахнет сырой доской и землёй" tone="yellow" dot={2} bpm={118} label="тесное пространство" panic={0.3}>
       <Soil f={f} />
@@ -168,15 +168,15 @@ const S5: React.FC<{ dur: number }> = ({ dur }) => {
 const S6: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const a = ease(f, at(T("полтора")) - 10, at(T("медленно")) + 10);
-  const b = ease(f, at(T("минут")) - 6, at(T("запаниковать")) + 18);
+  const a = ease(f, at(T("Артёма")) - 10, at(T("медленно")) + 10);
+  const b = ease(f, at(T("двадцать")) - 6, at(T("паниковать")) + 18);
   const left1 = 1 - a * 0.0; // полная шкала = 90 мин
-  const left2 = 1 - b * 0.78; // паника: 20/90 ≈ 0.22
+  const left2 = 1 - b * 0.67;
   return (
     <Frame t="+ 9 мин" title="ВОЗДУХ" sub="сколько его осталось" tone="blue" dot={3} bpm={104} label="кислород в ящике">
       <rect x={0} y={300} width={1080} height={950} fill="#0a1222" />
-      <Meter x={90} y={560} w={900} v={left1} col={TONE.green} label="дышит медленно" right={a > 0.5 ? "≈ 90 мин" : ""} />
-      <g opacity={Math.min(1, a * 4)}><Label x={540} y={650} t="полтора часа" col={TONE.green} fs={64} sc={Math.min(1, a * 3)} /></g>
+      <Meter x={90} y={560} w={900} v={left1} col={TONE.green} label="дышит медленно" right={a > 0.5 ? "≈ 60 мин" : ""} />
+      <g opacity={Math.min(1, a * 4)}><Label x={540} y={650} t="час" col={TONE.green} fs={64} sc={Math.min(1, a * 3)} /></g>
       <Meter x={90} y={860} w={900} v={left2} col={TONE.red} label="паникует" right={b > 0.5 ? "≈ 20 мин" : ""} />
       <g opacity={Math.min(1, b * 4)}><Label x={540} y={950} t="двадцать минут" col={TONE.red} fs={64} sc={Math.min(1, b * 3)} /></g>
       {/* кислородные пузырьки */}
@@ -188,9 +188,9 @@ const S6: React.FC<{ dur: number }> = ({ dur }) => {
 const S7: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const cyc = ((f - at(T("Вдох"))) / FPS) % 8; // 4+4
-  const inhale = f < at(T("Вдох")) ? 0.5 : cyc < 4 ? cyc / 4 : 1 - (cyc - 4) / 4;
-  const phase = f < at(T("Вдох")) ? "" : cyc < 4 ? "ВДОХ 4" : "ВЫДОХ 4";
+  const cyc = ((f - at(T("вдох"))) / FPS) % 8; // 4+4
+  const inhale = f < at(T("вдох")) ? 0.5 : cyc < 4 ? cyc / 4 : 1 - (cyc - 4) / 4;
+  const phase = f < at(T("вдох")) ? "" : cyc < 4 ? "ВДОХ 4" : "ВЫДОХ 4";
   return (
     <Frame t="+ 12 мин" title="ПРАВИЛО 1" sub="дыши медленно" tone="green" dot={4} bpm={64} label="ровное дыхание">
       <rect x={0} y={300} width={1080} height={950} fill="#06141a" />
@@ -207,10 +207,10 @@ const S7: React.FC<{ dur: number }> = ({ dur }) => {
 const S8: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const eat = ease(f, at(T("съест")) - 4, at(T("чем")) + 10);
+  const eat = ease(f, at(T("съест")) - 4, at(T("воздух", 1)) + 10);
   const fl = 1 + Math.sin(f / 2.5) * 0.12;
   const pop = usePop();
-  const x = pop(at(T("Никакой")) + 8);
+  const x = pop(at(T("Никакого")) + 8);
   return (
     <Frame t="+ 14 мин" title="БЕЗ ОГНЯ" sub="пламя съедает воздух" tone="red" dot={4} bpm={104} label="кислород горит" panic={0.5}>
       <rect x={0} y={300} width={1080} height={950} fill="#14090a" />
@@ -239,7 +239,7 @@ const S9: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const wt = pop(at(T("Сверху")));
+  const wt = pop(at(T("толкай")));
   return (
     <Frame t="+ 18 мин" title="ПРАВИЛО 2" sub="не толкай крышку руками" tone="yellow" dot={4} bpm={112} label="давление сверху" panic={0.4}>
       <Soil f={f} dark={0.15} />
@@ -250,8 +250,8 @@ const S9: React.FC<{ dur: number }> = ({ dur }) => {
           <path d="M 0 0 V 170" stroke={TONE.red} strokeWidth={14} strokeLinecap="round" /><path d="M -34 140 L 0 190 L 34 140 Z" fill={TONE.red} />
         </g>
       ))}
-      <Label x={540} y={400} t="сотни килограммов земли" sc={wt} col={TONE.red} fs={54} />
-      <g opacity={ease(f, at(T("руками")) - 2, at(T("руками")) + 8)}>
+      <Label x={540} y={400} t="земля давит сверху" sc={wt} col={TONE.red} fs={54} />
+      <g opacity={ease(f, at(T("крышку")) - 2, at(T("крышку")) + 8)}>
         <circle cx={560} cy={1050} r={110} fill="none" stroke={TONE.red} strokeWidth={18} /><path d="M 482 972 L 638 1128" stroke={TONE.red} strokeWidth={18} strokeLinecap="round" />
         <Label x={560} y={1010} t="руками" col="#fff" fs={42} />
       </g>
@@ -278,7 +278,7 @@ const S10: React.FC<{ dur: number }> = ({ dur }) => {
 const S11: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const up = ease(f, at(T("Стяни")) - 2, at(T("нос")) + 8);
+  const up = ease(f, at(T("Закрой")) - 2, at(T("нос")) + 8);
   return (
     <Frame t="+ 24 мин" title="ФУТБОЛКА НА ЛИЦО" sub="чтобы было чем дышать" tone="green" dot={5} bpm={96} label="защита дыхания">
       <rect x={0} y={300} width={1080} height={950} fill="#0b0f18" />
@@ -293,8 +293,9 @@ const S11: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 // ---------- 12. правило 3: стучи ----------
-const KNOCK_A = [64.5, 64.8, 65.1];
-const KNOCK_B = [66.55, 66.85, 67.15];
+const SP = 1.08;
+const KNOCK_A = [43.6, 43.95, 44.3].map((t) => t / SP);
+const KNOCK_B = [45.6, 45.95, 46.3].map((t) => t / SP);
 export const KNOCKS = [...KNOCK_A, ...KNOCK_B];
 const S12: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -389,13 +390,13 @@ const S14: React.FC<{ dur: number }> = ({ dur }) => {
 const S15: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const d = at(T("112"));
-  const fail = at(T("срывается"));
-  const sent = at(T("уходит"));
+  const d = at(T("сто"));
+  const fail = at(T("Связи"));
+  const sent = at(T("Связи")) + 9999;
   const digits = f >= d + 18 ? "112" : f >= d + 10 ? "11" : f >= d + 3 ? "1" : "";
   const failed = f >= fail;
-  const msgK = ease(f, at(T("Меня")), at(T("Стучу")) + 10);
-  const bat = f >= at(T("8%")) ? 8 : 9;
+  const msgK = 0;
+  const bat = 9;
   return (
     <Frame t="+ 44 мин" title="СВЯЗЬ" sub="одна полоска" tone={failed ? "red" : "blue"} dot={6} bpm={118} label="вызов 112" panic={0.4}>
       <rect x={0} y={300} width={1080} height={950} fill="#0a1222" />
@@ -404,7 +405,7 @@ const S15: React.FC<{ dur: number }> = ({ dur }) => {
           <g>
             <text y={-170} textAnchor="middle" fontFamily={FONT} fontSize={110} fill="#fff">{digits || "—"}</text>
             {!failed && f >= d + 22 && <text y={-70} textAnchor="middle" fontFamily={FONT} fontSize={34} fill={TONE.green}>вызов…</text>}
-            {failed && <text y={-70} textAnchor="middle" fontFamily={FONT} fontSize={34} fill={TONE.red}>звонок сорван</text>}
+            {failed && <text y={-70} textAnchor="middle" fontFamily={FONT} fontSize={34} fill={TONE.red}>нет сети</text>}
             <circle cy={190} r={56} fill={failed ? TONE.red : TONE.green} />
           </g>
         ) : (
@@ -462,8 +463,8 @@ const MiniCoffin: React.FC<{ f: number; emotion?: any; lid?: number }> = ({ f, e
 const S17: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
-  const stop = at(T("остановился"));
-  const x = interpolate(f, [at(T("Шаги")) - 20, stop], [-140, 520], clamp);
+  const stop = at(T("Артём", 1)) - 6;
+  const x = interpolate(f, [at(T("Сверху")) - 10, stop], [-140, 520], clamp);
   const walking = f < stop;
   return (
     <Frame t="+ 55 мин" title="СВЕРХУ ШАГИ" sub="кто-то идёт над могилой" tone="blue" dot={7} bpm={118} label="над землёй" panic={0.5}>
@@ -480,7 +481,7 @@ const S17: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 // ---------- 18. три удара под ногами ----------
-const KN2 = [108.6, 108.9, 109.2, 110.7, 111.0, 111.3];
+const KN2 = [52.95, 53.25, 53.55, 54.95, 55.25, 55.55].map((t) => t / SP);
 export const KNOCKS2 = [...KN2];
 const S18: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -513,7 +514,7 @@ const S19: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 // ---------- 20. ответил ----------
-const KN3 = [117.9, 118.2, 118.5, 119.9, 120.2, 120.5];
+const KN3 = [58.6, 58.9, 59.2, 60.5, 60.8, 61.1].map((t) => t / SP);
 export const KNOCKS3 = [...KN3];
 const S20: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
@@ -552,32 +553,28 @@ const S21: React.FC<{ dur: number }> = ({ dur }) => {
 };
 
 export const ORDER = [
-  { C: S1, t: 0 }, { C: S2, t: T("Артём") }, { C: S3, t: T("Темно") }, { C: S4, t: T("Последнее") }, { C: S5, t: T("Первый") }, { C: S6, t: T("Теперь") },
-  { C: S7, t: T("Правило") }, { C: S8, t: T("Никакой") }, { C: S9, t: T("Правило", 1) }, { C: S10, t: T("доска") }, { C: S11, t: T("Стяни") }, { C: S12, t: T("Правило", 2) },
-  { C: S13, t: T("шарит") }, { C: S14, t: T("включает") }, { C: S15, t: T("набирает") }, { C: S16, t: T("Пальцы") }, { C: S17, t: T("Сверху", 1) }, { C: S18, t: T("стучит") },
-  { C: S19, t: T("Была") }, { C: S20, t: T("ответили") }, { C: S21, t: T("потом") },
+  { C: S1, t: 0 }, { C: S2, t: T("Артём") }, { C: S3, t: T("Темно") }, { C: S5, t: T("Первый") }, { C: S6, t: T("Артёма") },
+  { C: S7, t: T("Правило") }, { C: S8, t: T("Никакого") }, { C: S9, t: T("Правило", 1) }, { C: S10, t: T("Доска") }, { C: S11, t: T("Закрой") }, { C: S12, t: T("Правило", 2) },
+  { C: S15, t: T("набирает") }, { C: S17, t: T("Сверху") }, { C: S18, t: T("Артём", 1) },
+  { C: S19, t: T("Его") }, { C: S20, t: T("ответили") }, { C: S21, t: T("потом") },
 ];
 
 type Ev = { f: string; t: number; vol: number };
+const R = (t: number) => t / SP;
 export const EVENTS: Ev[] = [
   ...KNOCKS.map((t) => ({ f: "impactWood_heavy_000", t, vol: 0.9 })),
   ...KNOCKS2.map((t) => ({ f: "impactWood_heavy_000", t, vol: 0.8 })),
   ...KNOCKS3.map((t) => ({ f: "impactWood_medium_001", t, vol: 0.7 })),
   { f: "riser", t: 0.0, vol: 0.35 },
-  { f: "pop", t: 8.9, vol: 0.4 },
-  { f: "rustle", t: 14.4, vol: 0.5 },
-  { f: "impactWood_heavy_002", t: 22.9, vol: 0.7 },
-  { f: "impactWood_heavy_002", t: 23.6, vol: 0.7 },
-  { f: "impactWood_heavy_002", t: 24.3, vol: 0.7 },
-  { f: "thud", t: 27.6, vol: 0.8 },
-  { f: "click", t: 42.2, vol: 0.5 },
-  { f: "crack", t: 53.4, vol: 0.9 },
-  { f: "crumble", t: 54.4, vol: 0.7 },
-  { f: "scratch", t: 82.6, vol: 0.6 },
-  { f: "click", t: 86.7, vol: 0.5 }, { f: "click", t: 86.95, vol: 0.5 }, { f: "click", t: 87.15, vol: 0.5 },
-  { f: "error", t: 88.2, vol: 0.5 },
-  { f: "notify", t: 93.0, vol: 0.5 },
-  { f: "footstep_wood_001", t: 102.2, vol: 0.5 }, { f: "footstep_wood_002", t: 102.8, vol: 0.5 }, { f: "footstep_wood_001", t: 103.4, vol: 0.5 },
-  { f: "footstep_wood_002", t: 104.0, vol: 0.5 }, { f: "footstep_wood_001", t: 104.6, vol: 0.5 }, { f: "footstep_wood_002", t: 105.2, vol: 0.5 }, { f: "footstep_wood_001", t: 105.8, vol: 0.5 },
-  { f: "crumble", t: 121.2, vol: 0.7 }, { f: "crumble", t: 122.0, vol: 0.7 }, { f: "thud", t: 122.8, vol: 0.8 },
+  { f: "pop", t: R(8.1), vol: 0.4 },
+  { f: "rustle", t: R(10.2), vol: 0.5 },
+  { f: "impactWood_heavy_002", t: R(15.5), vol: 0.7 }, { f: "impactWood_heavy_002", t: R(15.9), vol: 0.7 },
+  { f: "thud", t: R(16.8), vol: 0.8 },
+  { f: "click", t: R(29.8), vol: 0.5 },
+  { f: "crack", t: R(35.5), vol: 0.9 },
+  { f: "crumble", t: R(36.6), vol: 0.7 },
+  { f: "click", t: R(47.5), vol: 0.5 }, { f: "click", t: R(47.7), vol: 0.5 }, { f: "click", t: R(47.95), vol: 0.5 },
+  { f: "error", t: R(48.8), vol: 0.5 },
+  ...[50.0, 50.6, 51.2, 51.8].map((t, i) => ({ f: i % 2 ? "footstep_wood_001" : "footstep_wood_002", t: R(t) - 0.0, vol: 0.5 })),
+  { f: "crumble", t: R(62.4), vol: 0.7 }, { f: "crumble", t: R(63.2), vol: 0.7 }, { f: "thud", t: R(64.0), vol: 0.8 },
 ];
