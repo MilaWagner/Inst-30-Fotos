@@ -88,6 +88,7 @@ def _mono():
 E.avatar = _mono
 VOICE_REC = SP + "audio/olga_voice_clean.wav"     # её чистая запись (если есть) — приоритет над Vosk
 import json, difflib
+WHISPER_LANG = "ru"                              # язык распознавания таймингов (de для немецких роликов)
 WORDS = None                                    # тайминги слов текущей озвучки (ставит make())
 def _align(num, words, fallback):
     if not (WORDS and os.path.exists(WORDS)): raise FileNotFoundError
@@ -285,7 +286,7 @@ def whisper_words(audio, path):
     from faster_whisper import WhisperModel
     raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", audio, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"])
     x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
-    segs, _ = WhisperModel("small", device="cpu", compute_type="int8").transcribe(x, language="ru", word_timestamps=True)
+    segs, _ = WhisperModel("small", device="cpu", compute_type="int8").transcribe(x, language=WHISPER_LANG, word_timestamps=True)
     json.dump([(w.start, w.end, w.word.strip()) for sg in segs for w in sg.words], open(path, "w"), ensure_ascii=False)
     return path
 
