@@ -68,7 +68,7 @@ const Progress: React.FC<{ step: number }> = ({ step }) => {
 // ---------- мир: ночная трасса, вид сбоку ----------
 const RAIL_Y = 985; // ограждение
 const SHOULDER = 1100; // земля обочины (колёса)
-const LANE = 1270; // земля полосы
+const LANE = 1235; // земля полосы
 
 const NightRoad: React.FC<{ id: string; dashShift?: number; children?: React.ReactNode; front?: React.ReactNode }> = ({ id, dashShift = 0, children, front }) => {
   const f = useCurrentFrame();
@@ -93,7 +93,7 @@ const NightRoad: React.FC<{ id: string; dashShift?: number; children?: React.Rea
       <rect y={RAIL_Y + 50} width={W} height={SHOULDER - RAIL_Y - 50 + 22} fill="#2a2f3a" />
       <rect y={SHOULDER + 22} width={W} height={10} fill="#e9e9ee" opacity={0.85} />
       <rect y={SHOULDER + 32} width={W} height={H} fill="#191c25" />
-      {Array.from({ length: 10 }).map((_, i) => <rect key={i} x={((i * 220 + dashShift + f * 0) % (W + 440)) - 220} y={LANE + 80} width={120} height={10} fill="#e9e9ee" opacity={0.6} />)}
+      {Array.from({ length: 10 }).map((_, i) => <rect key={i} x={((i * 220 + dashShift + f * 0) % (W + 440)) - 220} y={LANE + 100} width={120} height={10} fill="#e9e9ee" opacity={0.6} />)}
       {front}
     </Svg>
   );
@@ -231,16 +231,16 @@ export const S1: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const pop = usePop();
   const hit = at(T("влетят"));
-  const truckX = interpolate(f, [0, hit + 10], [-900, 240], { ...clamp, easing: (t) => t * t });
+  const truckX = interpolate(f, [0, hit + 10], [-1300, 330], { ...clamp, easing: (t) => t * t });
   const glare = interpolate(f, [hit - 30, hit], [0, 1], clamp);
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={1000}>
-      <NightRoad id="s1" front={<Truck x={truckX} y={LANE + 30} s={1.1} />}>
-        <Car x={640} y={SHOULDER} s={1.25} driver={{ emotion: f > hit - 20 ? "shock" : "scared" }} />
+      <NightRoad id="s1" front={<Truck x={truckX} y={LANE + 40} s={1.5} />}>
+        <Car x={600} y={SHOULDER} s={2} driver={{ emotion: f > hit - 20 ? "shock" : "scared" }} />
       </NightRoad>
       <Svg>
         <rect width={W} height={H} fill="#fff6c8" opacity={glare * 0.16} />
-        <Warn x={300} y={720} sc={pop(hit - 4)} />
+        <Warn x={540} y={560} sc={pop(hit - 4)} />
       </Svg>
     </Cam>
   );
@@ -251,16 +251,16 @@ export const S2: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const at = useAt();
   const pop = usePop();
-  const carPass = interpolate(f, [at(T("замечают")) - 40, at(T("поздно")) + 10], [-760, 1500], clamp);
+  const carPass = interpolate(f, [at(T("замечают")) - 40, at(T("поздно")) + 10], [-900, 1700], clamp);
   const late = pop(at(T("поздно")) - 4);
   return (
     <Cam dur={dur} z0={1.04} z1={1} oy={1000}>
-      <NightRoad id="s2" front={<Car x={carPass} y={LANE + 20} s={1.2} color="#7d8fb4" lights />}>
-        <Car x={440} y={SHOULDER} s={1.25} smoke={1} />
-        <G xc={780} s={0.62} ground={SHOULDER - 6} emotion={late > 0.2 ? "shock" : "scared"} action="idle" speak />
+      <NightRoad id="s2" front={<Car x={carPass} y={LANE + 30} s={1.6} color="#7d8fb4" lights />}>
+        <Car x={400} y={SHOULDER} s={2} smoke={1} />
+        <G xc={860} s={0.55} ground={SHOULDER - 6} emotion={late > 0.2 ? "shock" : "scared"} action="idle" speak />
       </NightRoad>
       <Svg>
-        <Tag x={540} y={560} t="ТЕМНО — ПОЗДНО ВИДНО" sc={late} col="#ff6b6b" size={58} />
+        <Tag x={540} y={520} t="ТЕМНО — ПОЗДНО ВИДНО" sc={late} col="#ff6b6b" size={58} />
       </Svg>
     </Cam>
   );
@@ -272,24 +272,24 @@ export const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const pop = usePop();
   const tHit = at(T("въехало")) + 4;
-  const taxiX = interpolate(f, [at(T("не", 1)) - 20, tHit], [-520, 262], { ...clamp, easing: (t) => t * t });
-  const taxiY = interpolate(f, [tHit - 36, tHit], [LANE + 20, SHOULDER], { ...clamp, easing: out });
+  const taxiX = interpolate(f, [at(T("не", 1)) - 20, tHit], [-800, 61], { ...clamp, easing: (t) => t * t });
+  const taxiY = interpolate(f, [tHit - 36, tHit], [LANE + 30, SHOULDER], { ...clamp, easing: out });
   const bump = f >= tHit ? interpolate(f, [tHit, tHit + 14], [1, 0], clamp) : 0;
   const star = f >= tHit ? pop(tHit) : 0;
-  const carX = 700 + bump * 28;
+  const carX = 720 + bump * 28;
   return (
     <Cam dur={dur} z0={1} z1={1.07} oy={1000}>
       <NightRoad id="s3">
-        <Car x={carX} y={SHOULDER} s={1.2} flat />
-        <g transform={`translate(${520 + (1 - pop(at(T("колеса,")))) * 0} ${SHOULDER - 270})`}>
+        <Car x={carX} y={SHOULDER} s={1.8} flat />
+        <g transform={`translate(${carX - 200} ${SHOULDER + 70})`}>
           <Tag x={0} y={0} t="СПУЩЕНО" sc={pop(at(T("спущенного")))} col="#ffd166" size={44} />
         </g>
-        <Car x={taxiX + bump * 28} y={taxiY} s={1.2} color="#ffcc29" lights taxi tilt={bump * -2} />
+        <Car x={taxiX + bump * 28} y={taxiY} s={1.8} color="#ffcc29" lights taxi tilt={bump * -2} />
       </NightRoad>
       <Svg>
-        <Cross x={760} y={620} sc={pop(at(T("знак,")))} r={80} />
-        <Tag x={760} y={760} t="БЕЗ ЗНАКА" sc={pop(at(T("знак,")))} col="#ff6b6b" size={50} />
-        <g transform={`translate(440 ${SHOULDER - 160}) scale(${star})`} opacity={star > 0.02 ? 1 : 0}>
+        <Cross x={800} y={520} sc={pop(at(T("знак,")))} r={80} />
+        <Tag x={800} y={660} t="БЕЗ ЗНАКА" sc={pop(at(T("знак,")))} col="#ff6b6b" size={50} />
+        <g transform={`translate(400 ${SHOULDER - 190}) scale(${star * 1.4})`} opacity={star > 0.02 ? 1 : 0}>
           <path d="M 0 -80 L 22 -26 L 80 -34 L 38 6 L 62 62 L 0 30 L -62 62 L -38 6 L -80 -34 L -22 -26 Z" fill="#ffd166" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
         </g>
       </Svg>
@@ -304,17 +304,17 @@ export const S4: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={1000}>
       <NightRoad id="s4">
-        <Car x={800} y={SHOULDER} s={1.0} hazard={1} />
-        <G xc={360} s={0.85} ground={SHOULDER + 6} emotion="determined" action="point" prev="idle" switchAt={0} speak />
+        <Car x={800} y={SHOULDER} s={1.7} hazard={1} />
+        <G xc={300} s={0.6} ground={SHOULDER + 6} emotion="determined" action="point" prev="idle" switchAt={0} speak />
       </NightRoad>
       <Svg>
         {[1, 2, 3, 4].map((n) => (
-          <g key={n} transform={`translate(${200 + n * 130} 560) scale(${pop(6 + n * 4)})`}>
+          <g key={n} transform={`translate(${190 + n * 130} 560) scale(${pop(6 + n * 4)})`}>
             <circle r={46} fill="#ffb347" stroke={INK} strokeWidth={7} />
             <text y={16} textAnchor="middle" fontFamily={FONT} fontSize={52} fill={INK}>{n}</text>
           </g>
         ))}
-        <Tag x={540} y={470} t="4 ШАГА" sc={pop(2)} col="#ffd166" size={70} />
+        <Tag x={540} y={450} t="4 ШАГА" sc={pop(2)} col="#ffd166" size={70} />
       </Svg>
     </Cam>
   );
@@ -331,15 +331,15 @@ export const S5: React.FC<{ dur: number }> = ({ dur }) => {
   return (
     <Cam dur={dur} z0={1} z1={1.07} oy={1000}>
       <NightRoad id="s5">
-        <Car x={560} y={SHOULDER} s={1.3} hazard={hz} driver={{ emotion: "determined" }} />
+        <Car x={540} y={SHOULDER} s={2.2} hazard={hz} driver={{ emotion: "determined" }} />
       </NightRoad>
       <Svg>
-        <g transform={`translate(540 620) scale(${btn})`} opacity={btn > 0.02 ? 1 : 0}>
+        <g transform={`translate(540 480) scale(${btn})`} opacity={btn > 0.02 ? 1 : 0}>
           <rect x={-120} y={-120} width={240} height={240} rx={40} fill={hz && Math.floor(f / 8) % 2 === 0 ? "#ffb347" : "#3a3f4d"} stroke={INK} strokeWidth={9} />
           <path d="M 0 -78 L 70 50 H -70 Z" fill="none" stroke="#e63b2e" strokeWidth={16} strokeLinejoin="round" />
           <path d="M 0 -40 L 36 22 H -36 Z" fill="none" stroke="#e63b2e" strokeWidth={10} strokeLinejoin="round" />
         </g>
-        <Tag x={540} y={820} t="АВАРИЙКА" sc={pop(at(T("аварийку.")) - 2)} col="#ffd166" size={78} />
+        <Tag x={540} y={680} t="АВАРИЙКА" sc={pop(at(T("аварийку.")) - 2)} col="#ffd166" size={78} />
       </Svg>
       <Progress step={1} />
     </Cam>
@@ -353,27 +353,27 @@ export const S6: React.FC<{ dur: number }> = ({ dur }) => {
   const pop = usePop();
   const vestT = at(T("жилет"));
   const outT = at(T("выйди"));
-  const heroX = interpolate(f, [outT, outT + 40], [560, 340], { ...clamp, easing: out });
-  const pasX = interpolate(f, [at(T("пассажиры")), at(T("пассажиры")) + 40], [620, 800], { ...clamp, easing: out });
+  const heroX = interpolate(f, [outT, outT + 40], [600, 300], { ...clamp, easing: out });
+  const pasX = interpolate(f, [at(T("пассажиры")), at(T("пассажиры")) + 40], [640, 860], { ...clamp, easing: out });
   const showHero = f >= outT - 2;
   const vest = f >= vestT;
   const docs = pop(at(T("Документы")));
   return (
     <Cam dur={dur} z0={1} z1={1.07} oy={1000}>
       <NightRoad id="s6">
-        <Car x={620} y={SHOULDER} s={1.2} hazard={1} driver={showHero ? undefined : { emotion: "determined" }} />
-        {showHero && <G xc={heroX} s={0.8} ground={SHOULDER + 6} look={vest ? KOSTYA_VEST : KOSTYA} emotion="determined" action={f < outT + 40 ? "march" : "idle"} speak />}
-        {f >= at(T("пассажиры")) && <G xc={pasX} s={0.62} ground={SHOULDER + 6} look={ANYA} emotion="scared" action={f < at(T("пассажиры")) + 40 ? "march" : "idle"} />}
+        <Car x={560} y={SHOULDER} s={2} hazard={1} driver={showHero ? undefined : { emotion: "determined" }} />
+        {showHero && <G xc={heroX} s={0.55} ground={SHOULDER + 6} look={vest ? KOSTYA_VEST : KOSTYA} emotion="determined" action={f < outT + 40 ? "march" : "idle"} speak />}
+        {f >= at(T("пассажиры")) && <G xc={pasX} s={0.42} ground={SHOULDER + 6} look={ANYA} emotion="scared" action={f < at(T("пассажиры")) + 40 ? "march" : "idle"} />}
       </NightRoad>
       <Svg>
-        <Tag x={540} y={520} t="ЖИЛЕТ" sc={pop(vestT - 2)} col="#c8ff3a" size={84} />
-        <Tag x={540} y={640} t="ВЫХОДИ САМ" sc={pop(outT)} col="#ffd166" size={54} />
-        <g transform={`translate(780 760) scale(${docs})`} opacity={docs > 0.02 ? 1 : 0}>
+        <Tag x={400} y={480} t="ЖИЛЕТ" sc={pop(vestT - 2)} col="#c8ff3a" size={84} />
+        <Tag x={400} y={580} t="ВЫХОДИ САМ" sc={pop(outT)} col="#ffd166" size={54} />
+        <g transform={`translate(860 560) scale(${docs})`} opacity={docs > 0.02 ? 1 : 0}>
           <rect x={-60} y={-80} width={120} height={160} rx={14} fill="#2a4f9e" stroke={INK} strokeWidth={7} />
           <circle cy={-20} r={26} fill="#e8d28a" stroke={INK} strokeWidth={5} />
           <rect x={-34} y={30} width={68} height={12} rx={5} fill="#e8d28a" />
         </g>
-        <Tag x={780} y={900} t="ДОКУМЕНТЫ" sc={docs} col="#fff" size={40} />
+        <Tag x={860} y={690} t="ДОКУМЕНТЫ" sc={docs} col="#fff" size={40} />
       </Svg>
       <Progress step={2} />
     </Cam>
@@ -386,24 +386,24 @@ export const S7: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const pop = usePop();
   const putT = at(T("тридцати")) + 10;
-  const walk = interpolate(f, [8, putT], [760, 230], { ...clamp });
+  const walk = interpolate(f, [8, putT], [760, 200], { ...clamp });
   const placed = f >= putT;
   const dim = pop(at(T("тридцати")) - 6);
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={1000}>
       <NightRoad id="s7">
-        <Car x={880} y={SHOULDER} s={1.0} hazard={1} />
-        {placed && <Sign x={walk - 10} y={SHOULDER + 6} sc={pop(putT)} s={1.2} />}
-        <G xc={walk} s={0.8} ground={SHOULDER + 8} look={KOSTYA_VEST} emotion="determined" action={placed ? "point" : "march"} flip speak />
-        {!placed && <Sign x={walk - 80} y={SHOULDER - 190} sc={1} s={0.5} />}
+        <Car x={900} y={SHOULDER} s={1.7} hazard={1} />
+        {placed && <Sign x={walk - 10} y={SHOULDER + 6} sc={pop(putT)} s={1.7} />}
+        <G xc={walk + 90} s={0.55} ground={SHOULDER + 8} look={KOSTYA_VEST} emotion="determined" action={placed ? "point" : "march"} flip speak />
+        {!placed && <Sign x={walk - 20} y={SHOULDER - 170} sc={1} s={0.7} />}
       </NightRoad>
       <Svg>
         <g opacity={dim > 0.02 ? 1 : 0}>
-          <path d={`M 230 ${SHOULDER - 200} H 700`} stroke="#ffd166" strokeWidth={8} strokeLinecap="round" strokeDasharray="4 18" />
-          <path d={`M 230 ${SHOULDER - 226} v 52 M 700 ${SHOULDER - 226} v 52`} stroke="#ffd166" strokeWidth={8} strokeLinecap="round" />
+          <path d={`M 200 ${SHOULDER - 260} H 640`} stroke="#ffd166" strokeWidth={8} strokeLinecap="round" strokeDasharray="4 18" />
+          <path d={`M 200 ${SHOULDER - 286} v 52 M 640 ${SHOULDER - 286} v 52`} stroke="#ffd166" strokeWidth={8} strokeLinecap="round" />
         </g>
-        <Tag x={465} y={SHOULDER - 250} t="30 МЕТРОВ" sc={dim} col="#ffd166" size={66} />
-        <Tag x={540} y={560} t="ЗНАК" sc={pop(at(T("Знак", 1)))} col="#ff6b6b" size={84} />
+        <Tag x={420} y={SHOULDER - 310} t="30 МЕТРОВ" sc={dim} col="#ffd166" size={66} />
+        <Tag x={540} y={470} t="ЗНАК" sc={pop(at(T("Знак", 1)))} col="#ff6b6b" size={84} />
       </Svg>
       <Progress step={3} />
     </Cam>
@@ -421,15 +421,15 @@ export const S8: React.FC<{ dur: number }> = ({ dur }) => {
   const passX = interpolate(f, [0, 700], [-500, 1700], clamp);
   return (
     <Cam dur={dur} z0={1} z1={1.07} oy={1000}>
-      <NightRoad id="s8" front={<Car x={passX} y={LANE + 20} s={1.2} color="#9a6b52" lights />}>
-        <G xc={heroX} s={0.7} ground={RAIL_Y + 18} look={KOSTYA_VEST} emotion="relieved" action={f > behindT + 20 ? "phone" : "idle"} speak />
-        <G xc={heroX + 130} s={0.55} ground={RAIL_Y + 18} look={ANYA} emotion="calm" action="idle" />
+      <NightRoad id="s8" front={<Car x={passX} y={LANE + 30} s={1.6} color="#9a6b52" lights />}>
+        <G xc={heroX} s={0.5} ground={RAIL_Y + 18} look={KOSTYA_VEST} emotion="relieved" action={f > behindT + 20 ? "phone" : "idle"} speak />
+        <G xc={heroX + 120} s={0.4} ground={RAIL_Y + 18} look={ANYA} emotion="calm" action="idle" />
       </NightRoad>
       <Svg>
-        <Sign x={150} y={SHOULDER + 30} sc={1} s={0.9} />
-        <Car x={310} y={SHOULDER + 20} s={0.8} hazard={1} />
+        <Sign x={110} y={SHOULDER + 40} sc={1} s={1.1} />
+        <Car x={400} y={SHOULDER + 30} s={1.5} hazard={1} />
         <Tag x={540} y={470} t="ЗА ОГРАЖДЕНИЕМ" sc={pop(behindT - 2)} col="#4cd37b" size={64} />
-        <g transform={`translate(860 640) scale(${evac})`} opacity={evac > 0.02 ? 1 : 0}>
+        <g transform={`translate(850 560) scale(${evac})`} opacity={evac > 0.02 ? 1 : 0}>
           <rect x={-120} y={-80} width={240} height={160} rx={30} fill="#ffcc29" stroke={INK} strokeWidth={8} />
           <path d="M -50 -80 L -90 -130 H 90 L 50 -80" fill="#fff6b0" stroke={INK} strokeWidth={6} />
           <text y={30} textAnchor="middle" fontFamily={FONT} fontSize={44} fill={INK}>ЭВАКУАТОР</text>

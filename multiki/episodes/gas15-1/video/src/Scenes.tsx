@@ -183,8 +183,8 @@ export const S1: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const pop = usePop();
   const tBoom = at(T("квартиру")) - 6;
-  const boom = pop(tBoom);
-  const flash = interpolate(f, [tBoom, tBoom + 3, tBoom + 12], [0, 0.85, 0], clamp);
+  const boom = interpolate(f, [tBoom, tBoom + 14], [0, 1], { ...clamp, easing: out });
+  const flash = interpolate(f, [tBoom, tBoom + 7, tBoom + 24], [0, 0.35, 0], clamp);
   const x = interpolate(f, [0, 22], [100, 380], { ...clamp, easing: out });
   return (
     <Cam dur={dur} z0={1} z1={1.06} oy={900}>
@@ -222,12 +222,12 @@ export const S3: React.FC<{ dur: number }> = ({ dur }) => {
   const at = useAt();
   const pop = usePop();
   const tB = at(T("взрыв")) - 4;
-  const flash = interpolate(f, [tB, tB + 3, tB + 14], [0, 0.9, 0], clamp);
+  const flash = interpolate(f, [tB, tB + 7, tB + 26], [0, 0.35, 0], clamp);
   return (
     <Cam dur={dur} z0={1} z1={1.07} ox={SW.x} oy={SW.y}>
       <Kitchen id="k3" gas={1}>
         <Spark x={SW.x} y={SW.y} sc={pop(at(T("искра")))} />
-        <Boom x={SW.x - 100} y={780} sc={pop(tB)} R={460} />
+        <Boom x={SW.x - 100} y={780} sc={interpolate(f, [tB, tB + 14], [0, 1], { ...clamp, easing: out })} R={460} />
         <G xc={380} emotion="shock" action="point" />
       </Kitchen>
       <Svg><rect width={W} height={H} fill="#fff" opacity={flash} /></Svg>

@@ -345,8 +345,8 @@ export const S7: React.FC<{ dur: number }> = ({ dur }) => {
         <path d="M -40 1100 L 220 640 L 380 820 L 600 520 L 860 880 L 1000 700 L 1120 1100 Z" fill="#4b5a70" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
         <path d="M 600 520 L 540 640 L 600 610 L 660 650 Z" fill="#fff" />
         {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={200 + i * 260 + Math.sin(f / 25 + i) * 50} cy={900 + i * 90} rx={380} ry={70} fill="#fff" opacity={0.62} />)}
-        <G xc={540} s={0.7} ground={1400} emotion="scared" action="idle" speak={false} />
         <rect y={1200} width={W} height={H - 1200} fill="#c9d3de" opacity={0.7} />
+        <G xc={540} s={0.7} ground={1400} emotion="scared" action="idle" speak={false} />
         <g transform={`translate(540 290) scale(${0.6 + a * 0.4})`}>
           <text textAnchor="middle" fontFamily={FONT} fontSize={74} fill="#fff" stroke={INK} strokeWidth={16} paintOrder="stroke">В СЛЕДУЮЩЕМ ВИДЕО</text>
         </g>
