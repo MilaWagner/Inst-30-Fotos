@@ -10,7 +10,7 @@ F = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 try: ImageFont.truetype(F, 10)
 except Exception: F = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 def half(p, h):
-    s = Image.open(p).convert("RGB").crop((0, 300, W, 1250)); k = max(W / s.width, h / s.height)
+    s = Image.open(p).convert("RGB"); s = s.crop((0, 300, W, 1250)) if s.size == (1080, 1920) else s; k = max(W / s.width, h / s.height)
     s = s.resize((int(s.width * k) + 1, int(s.height * k) + 1)); x0 = (s.width - W) // 2; y0 = (s.height - h) // 2
     return s.crop((x0, y0, x0 + W, y0 + h))
 if top == bot:  # готовый кадр 1080x1920 (например, из композиции Cover)
