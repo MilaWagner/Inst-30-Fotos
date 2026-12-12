@@ -14,7 +14,7 @@ def half(p, h):
     s = s.resize((int(s.width * k) + 1, int(s.height * k) + 1)); x0 = (s.width - W) // 2; y0 = (s.height - h) // 2
     return s.crop((x0, y0, x0 + W, y0 + h))
 if top == bot:  # готовый кадр 1080x1920 (например, из композиции Cover)
-    im = Image.open(top).convert("RGB").resize((W, H)); d = ImageDraw.Draw(im)
+    im = Image.open(top).convert("RGB").resize((W, H), Image.LANCZOS); d = ImageDraw.Draw(im)
 else:
     im.paste(half(top, 960), (0, 0)); im.paste(half(bot, 960), (0, 960))
 def fit(text, maxw, start):
@@ -28,7 +28,7 @@ lines = title.split("|"); fs = [fit(l, 1000, 190) for l in lines]
 hh = sum(int(f.size * 1.12) for f in fs); sf = fit(sub, 960, 78) if sub else None
 hh += int(sf.size * 1.3) if sf else 0
 y0 = 960 - hh // 2
-band = Image.new("RGBA", (W, hh + 80), (0, 0, 0, 175)); im.paste(band, (0, y0 - 40), band)
+band = Image.new("RGBA", (W, hh + 80), (0, 0, 0, 120)); im.paste(band, (0, y0 - 40), band)
 cols = ["#ffffff", "#ffd400", "#ff3b3b"]; y = y0
 for i, (l, f) in enumerate(zip(lines, fs)):
     w = d.textlength(l, font=f); d.text(((W - w) / 2, y), l, font=f, fill=cols[min(i, 2)], stroke_width=12, stroke_fill="#000"); y += int(f.size * 1.12)
