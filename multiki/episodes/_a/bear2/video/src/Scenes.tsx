@@ -284,3 +284,19 @@ export const EVENTS: Ev[] = [
   { f: "thud", t: T("знал"), vol: 0.6 }, { f: "crack", t: T("бросаешь"), vol: 0.7 }, { f: "thud", t: T("Сзади"), vol: 0.6 },
   { f: "puff", t: T("костра"), vol: 0.5 }, { f: "scratch", t: T("Утром", 1), vol: 0.35 },
 ];
+
+// ---------- обложка (статичный кадр 1080x1920, заголовок накладывается отдельно) ----------
+export const Cover: React.FC = () => {
+  const f = 20;
+  return (
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ background: "#0a0d18" }}>
+      <rect width={1080} height={960} fill="#2a1208" />
+      <circle cx={540} cy={420} r={520} fill="#7a2a10" opacity={0.45} />
+      <Closeup look={STR2} cx={540} cy={470} size={3.1} emotion="scared" f={f} />
+      <rect y={960} width={1080} height={960} fill="#07140c" />
+      <circle cx={540} cy={1560} r={480} fill="#c0361a" opacity={0.35} />
+      <Bear x={540} y={1890} s={1.2} f={f} mood="angry" />
+      <ellipse cx={420} cy={1330} rx={20} ry={11} fill="#ff4d5a" opacity={0} />
+    </svg>
+  );
+};

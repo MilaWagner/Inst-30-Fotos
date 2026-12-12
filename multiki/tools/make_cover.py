@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""make_cover.py still.png out.png "ЗАГОЛОВОК" ["ПОДЗАГОЛОВОК"] — обложка 1080x1920: кадр затемнён, крупный заголовок по центру."""
+"""make_cover.py out.png "СТРОКА1|СТРОКА2" "подзаголовок" top.png bottom.png
+Обложка 1080x1920: заголовок строго по центру экрана (виден в ленте TikTok), над ним кадр драмы, под ним кадр драмы."""
 import sys
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance
-src, out, title = sys.argv[1], sys.argv[2], sys.argv[3]
-sub = sys.argv[4] if len(sys.argv) > 4 else ""
-import os
-im = Image.open(src).convert("RGB").crop((0, 300, 1080, 1250))  # только сцена, без шапки и ЭКГ
-k = 1920 / 950
-im = im.resize((int(1080 * k), 1920))
-cx = float(os.environ.get("CROPX", "0.5"))  # 0..1: центр по горизонтали
-x0 = int((im.width - 1080) * cx)
-im = im.crop((x0, 0, x0 + 1080, 1920))
-im = ImageEnhance.Brightness(im).enhance(0.8)
-d = ImageDraw.Draw(im)
+from PIL import Image, ImageDraw, ImageFont
+out, title, sub, top, bot = sys.argv[1:6]
+W, H = 1080, 1920
+im = Image.new("RGB", (W, H), "#0a0d18"); d = ImageDraw.Draw(im)
 F = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 try: ImageFont.truetype(F, 10)
 except Exception: F = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
+def half(p, h):
+    s = Image.open(p).convert("RGB").crop((0, 300, W, 1250)); k = max(W / s.width, h / s.height)
+    s = s.resize((int(s.width * k) + 1, int(s.height * k) + 1)); x0 = (s.width - W) // 2; y0 = (s.height - h) // 2
+    return s.crop((x0, y0, x0 + W, y0 + h))
+if top == bot:  # готовый кадр 1080x1920 (например, из композиции Cover)
+    im = Image.open(top).convert("RGB").resize((W, H)); d = ImageDraw.Draw(im)
+else:
+    im.paste(half(top, 960), (0, 0)); im.paste(half(bot, 960), (0, 960))
 def fit(text, maxw, start):
     s = start
     while s > 40:
@@ -23,16 +24,14 @@ def fit(text, maxw, start):
         if d.textlength(text, font=f) <= maxw: return f
         s -= 4
     return ImageFont.truetype(F, 40)
-lines = title.split("|")
-fonts = [fit(l, 980, 200) for l in lines]
-h = sum(f.size * 1.1 for f in fonts)
-y = 960 - h / 2
-cols = ["#ffffff", "#ffd400", "#ff3b3b"]
-for i, (l, f) in enumerate(zip(lines, fonts)):
-    w = d.textlength(l, font=f)
-    d.text(((1080 - w) / 2, y), l, font=f, fill=cols[min(i, 2)] if len(lines) > 1 else "#ffd400", stroke_width=14, stroke_fill="#000")
-    y += f.size * 1.1
-if sub:
-    f = fit(sub, 960, 70); w = d.textlength(sub, font=f)
-    d.text(((1080 - w) / 2, y + 30), sub, font=f, fill="#ffffff", stroke_width=8, stroke_fill="#000")
+lines = title.split("|"); fs = [fit(l, 1000, 190) for l in lines]
+hh = sum(int(f.size * 1.12) for f in fs); sf = fit(sub, 960, 78) if sub else None
+hh += int(sf.size * 1.3) if sf else 0
+y0 = 960 - hh // 2
+band = Image.new("RGBA", (W, hh + 80), (0, 0, 0, 175)); im.paste(band, (0, y0 - 40), band)
+cols = ["#ffffff", "#ffd400", "#ff3b3b"]; y = y0
+for i, (l, f) in enumerate(zip(lines, fs)):
+    w = d.textlength(l, font=f); d.text(((W - w) / 2, y), l, font=f, fill=cols[min(i, 2)], stroke_width=12, stroke_fill="#000"); y += int(f.size * 1.12)
+if sf:
+    w = d.textlength(sub, font=sf); d.text(((W - w) / 2, y + 6), sub, font=sf, fill="#ffffff", stroke_width=8, stroke_fill="#000")
 im.save(out)
