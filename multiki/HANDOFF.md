@@ -43,3 +43,17 @@
 - 13:00 bear6 (Олег, тропа): flow jWHEd6hYCwzYC1Je9XSe, session 4VD6LpEHiYjgpGnUxKcA
 - 18:00 storm (Дима, гроза в поле): flow t7iViumuj7QGPNplxWEI, session HSdq2lzEtj8vPj7toxYw
 Дальше: скачать озвучку (creative_get_flow_run_status), собрать из проекта wolf (шаблон), обложка, Drive, Metricool.
+
+## Слоты 13:00 на 16–19.12 (озвучка сгенерирована 15.12)
+- 16.12 13:00 boar (Сергей, кабан): flow wvQCY8LEchv5tdGIBpMD, session Nz1c4aOxDmfDJ9gFxT3f
+- 17.12 13:00 cave (Антон, пещера): flow hwEOWcQ7FOrZCc9oHYHt, session IkbWa2D7ou1ZBwM9McOr
+- 18.12 13:00 snowcar (Павел, метель): flow rtlIrlxf5OxygaU3xEXK, session Q6x3XTpcIDJCinU29Lei
+- 19.12 13:00 moose (Руслан, лось): flow sj69rkX1qcdlldn4lcUX, session ishbwZSA0VjlEg7XCpWy
+Решение пользователя: 3 ролика в день с 16.12 (не с 20.12).
+
+## Слоты 13:00 на 16–19.12 (озвучка сгенерирована 15.12)
+- 16.12 13:00 boar (Сергей, кабан): flow wvQCY8LEchv5tdGIBpMD, session Nz1c4aOxDmfDJ9gFxT3f
+- 17.12 13:00 cave (Антон, пещера): flow hwEOWcQ7FOrZCc9oHYHt, session IkbWa2D7ou1ZBwM9McOr
+- 18.12 13:00 snowcar (Павел, метель): flow rtlIrlxf5OxygaU3xEXK, session Q6x3XTpcIDJCinU29Lei
+- 19.12 13:00 moose (Руслан, лось): flow sj69rkX1qcdlldn4lcUX, session ishbwZSA0VjlEg7XCpWy
+Решение пользователя: 3 ролика в день с 16.12 (не с 20.12).
