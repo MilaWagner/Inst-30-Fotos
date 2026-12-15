@@ -70,3 +70,4 @@
 
 ## 15.12 поздно вечером
 - 21.12 заполнено: 09:00 кабан ч.2 (boar2), 13:00 пещера ч.2 (cave2), 18:00 метель ч.2 (snowcar2) — TikTok+YT. Дальше заполнять с 22.12 (лось ч.2, гроза ч.2, волки ч.3). Шаблон частей: см. episodes/_a/boar2, cave2, snowcar2; обложки covers2.py (scratchpad) — при потере переписать по образцу.
+- 22.12 голоса заказаны (один дубль): 09:00 лось ч.2 (Руслан) flow 6t6GtySHwygL9sDx9ln5 / session mlmrpa0ApNWM5rAbCxSs; 13:00 гроза ч.2 (Дима) flow Eln71Kd86YELoGFuKwtc / session qBhlBuvdPDa1QjuOyR2e; 18:00 волки ч.3 (Максим, егерь) flow b36A70e2dnaEqWdNlNjN / session 20wIgz6JztV39GwjEFFj. Ссылки на аудио живут ~2 ч.
