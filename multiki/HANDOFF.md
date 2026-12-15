@@ -37,3 +37,9 @@
 - Нужен ли готовый текст оформления YouTube-канала (у меня нет доступа входить в YouTube).
 - Файл обложки 13 «Тоннель метро» надо прислать заново; обложки для 14–21 она сделает в ChatGPT.
 - Хэштеги для TikTok и корректные метаданные YouTube для каждого ролика.
+
+## Очередь 20.12 (озвучка сгенерирована 15.12, один дубль каждая)
+- 09:00 wolf2 (Максим, егерь): flow sLdJSr4Wff95lPdM6aVH, session hrFiO7sri200EvOWrQM4
+- 13:00 bear6 (Олег, тропа): flow jWHEd6hYCwzYC1Je9XSe, session 4VD6LpEHiYjgpGnUxKcA
+- 18:00 storm (Дима, гроза в поле): flow t7iViumuj7QGPNplxWEI, session HSdq2lzEtj8vPj7toxYw
+Дальше: скачать озвучку (creative_get_flow_run_status), собрать из проекта wolf (шаблон), обложка, Drive, Metricool.
