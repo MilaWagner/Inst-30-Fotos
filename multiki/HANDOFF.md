@@ -109,3 +109,4 @@ script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 
 ## 16.12 длинные серии
 - hike1: голос/align готов (voice 206.5 с), проект episodes/_a/hike1 собран, рендер в очереди после house1 (rs_hike1.sh). Обложки 45_house1, 46_hike1 готовы.
 - Дальше: bus1 → check_frames → prep → Drive → Metricool (YouTube type video + TikTok); затем house1, hike1. Серия 4 «Последний рейс» — сценарий не написан.
+- bus1 запланирован: 16.12 20:00 TT+YT (id 470883676). Drive лимит 7 МБ → для длинных: ffmpeg 540x960 -b:v 110k -b:a 48k (bus1_small). Обложка YT-видео не задана (кадр 0 = обложка).
