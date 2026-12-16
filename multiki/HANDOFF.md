@@ -95,3 +95,8 @@ YouTube: ошибка «Quota Video Uploads per day» в 08:00 (квота сб�
 part1 flow uwr8kddnjvEC277viYWk / session B2ZPPBUL9rBFo4EtdPMT (строки 1–29)
 part2 flow W5nWgJIGuKocpq4hZmNk / session XtbCUjFfAO3FqQyN3dhM (строки 30–57)
 Дальше: склейка mp3, тайминги, сцены (вертикаль 1080x1920), рендер. Остальные серии: «Ночь в доме у леса», «Последний рейс» (по порядку, берём все).
+
+## 16.12: bus1 рендерится, house1 голос готов
+bus1: проект episodes/_a/bus1, voice multiki/long/bus1/voice.mp3, lines_times.json, обложка 44_bus1. После рендера: check_frames, prep (обложка), Drive (может быть больше размер), публикация: YouTube обычное видео (не short), TikTok.
+house1 («Ночь в доме у леса», серия 2): script multiki/long/house1/script.txt; голос part1 flow zR8BIOkrWyHaC55wYJ7a / session Oq5iIqceApULmIKpWGLe; part2 flow oReoSRGbIbLfZ54HuxaJ / session 8cQr0Ff8BrCwF38ILaXZ. Не перегенерировать.
+Серия 3 «Последний рейс» (сценарий не написан).
