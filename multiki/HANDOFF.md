@@ -89,3 +89,9 @@ snake (Олег): flow zrtRNpj6LPXknBsm2Dek / session hC793ujwyEYx6HrLCQex
 Генератор сцен: scratchpad gen3.py (потеряется); шаблон = episodes/_a/{flood,sand,snake}/video/src/Scenes.tsx.
 YouTube: ошибка «Quota Video Uploads per day» в 08:00 (квота сбрасывается в 09:00 Berlin). Не ставить YouTube раньше 09:30. fire переставлен на 16.12 11:00 (id 470818563).
 Триггер trig_01Aj5zMPwoKzz8XLhMVuYX1M будит сессию каждые 4 ч.
+
+## 16.12 день: длинная серия bus1 («Автобус в метель», серия 1)
+Сценарий: multiki/long/bus1/script.txt (строки bg|эмоция|титул|текст). Голос 2 куска, один дубль:
+part1 flow uwr8kddnjvEC277viYWk / session B2ZPPBUL9rBFo4EtdPMT (строки 1–29)
+part2 flow W5nWgJIGuKocpq4hZmNk / session XtbCUjFfAO3FqQyN3dhM (строки 30–57)
+Дальше: склейка mp3, тайминги, сцены (вертикаль 1080x1920), рендер. Остальные серии: «Ночь в доме у леса», «Последний рейс» (по порядку, берём все).
