@@ -83,3 +83,9 @@ flood (Влад): flow j0i5hscAPY33xG3J2psj / session n6LRVxbG4QhuRiDyUkM1
 sand (Тимур): flow x6ToVrVFDg6sbuLJPFLE / session AAYhi7WL1wk7LZ4tXBPi
 snake (Олег): flow zrtRNpj6LPXknBsm2Dek / session hC793ujwyEYx6HrLCQex
 Тексты: в ElevenLabs flow (prompt). Слоты 23.12: 09:00 flood, 13:00 sand, 18:00 snake. CTA «Подпишись, завтра новая история».
+
+## 16.12 день: 23.12 готов
+23.12: 09:00 flood (TT 470830359 / YT 470830390), 13:00 sand (470830429 / 470830466), 18:00 snake (470830498 / 470830529). Обложки 41–43. Дальше 24.12.
+Генератор сцен: scratchpad gen3.py (потеряется); шаблон = episodes/_a/{flood,sand,snake}/video/src/Scenes.tsx.
+YouTube: ошибка «Quota Video Uploads per day» в 08:00 (квота сбрасывается в 09:00 Berlin). Не ставить YouTube раньше 09:30. fire переставлен на 16.12 11:00 (id 470818563).
+Триггер trig_01Aj5zMPwoKzz8XLhMVuYX1M будит сессию каждые 4 ч.
