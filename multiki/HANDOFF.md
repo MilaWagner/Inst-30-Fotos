@@ -105,3 +105,7 @@ house1 («Ночь в доме у леса», серия 2): script multiki/long
 script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 5dhGLuiPaxlDb0HyaSbr (строки 1–17); part2 flow qqsZubyOx646wn5n2Bam / session GBPQorMBwdtzbym4JJDv (строки 18–35). Не перегенерировать.
 Рендер: bus1 → house1 цепочкой (house1 ждёт bus1/.done). Генератор: scratchpad gen_long2.py (theme bus|house), align.py name n1 d1 d2 (n1 = число строк в part1, d = секунды part1/part2). Для hike нужна тема «hike» (BG: горы+туман, палатка) — добавить в gen_long2.py.
 Серия 4 «Последний рейс» — позже.
+
+## 16.12 длинные серии
+- hike1: голос/align готов (voice 206.5 с), проект episodes/_a/hike1 собран, рендер в очереди после house1 (rs_hike1.sh). Обложки 45_house1, 46_hike1 готовы.
+- Дальше: bus1 → check_frames → prep → Drive → Metricool (YouTube type video + TikTok); затем house1, hike1. Серия 4 «Последний рейс» — сценарий не написан.
