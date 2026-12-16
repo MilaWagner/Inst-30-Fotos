@@ -100,3 +100,8 @@ part2 flow W5nWgJIGuKocpq4hZmNk / session XtbCUjFfAO3FqQyN3dhM (строки 30�
 bus1: проект episodes/_a/bus1, voice multiki/long/bus1/voice.mp3, lines_times.json, обложка 44_bus1. После рендера: check_frames, prep (обложка), Drive (может быть больше размер), публикация: YouTube обычное видео (не short), TikTok.
 house1 («Ночь в доме у леса», серия 2): script multiki/long/house1/script.txt; голос part1 flow zR8BIOkrWyHaC55wYJ7a / session Oq5iIqceApULmIKpWGLe; part2 flow oReoSRGbIbLfZ54HuxaJ / session 8cQr0Ff8BrCwF38ILaXZ. Не перегенерировать.
 Серия 3 «Последний рейс» (сценарий не написан).
+
+## 16.12: hike1 (серия 3 «Поход одиннадцатого», туман) — голос заказан
+script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 5dhGLuiPaxlDb0HyaSbr (строки 1–17); part2 flow qqsZubyOx646wn5n2Bam / session GBPQorMBwdtzbym4JJDv (строки 18–35). Не перегенерировать.
+Рендер: bus1 → house1 цепочкой (house1 ждёт bus1/.done). Генератор: scratchpad gen_long2.py (theme bus|house), align.py name n1 d1 d2 (n1 = число строк в part1, d = секунды part1/part2). Для hike нужна тема «hike» (BG: горы+туман, палатка) — добавить в gen_long2.py.
+Серия 4 «Последний рейс» — позже.
