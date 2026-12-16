@@ -111,3 +111,4 @@ script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 
 - Дальше: bus1 → check_frames → prep → Drive → Metricool (YouTube type video + TikTok); затем house1, hike1. Серия 4 «Последний рейс» — сценарий не написан.
 - bus1 запланирован: 16.12 20:00 TT+YT (id 470883676). Drive лимит 7 МБ → для длинных: ffmpeg 540x960 -b:v 110k -b:a 48k (bus1_small). Обложка YT-видео не задана (кадр 0 = обложка).
 - house1 запланирован: 17.12 20:00 TT+YT (id 471065529). hike1 рендерится; после него: check_frames, prep (cover 46_hike1.png), ffmpeg small (540x960, b:v 120k), Drive, Metricool на 18.12 20:00. 16–18.12: ERROR-постов нет. Серия 4 и шорты на 24.12+ ещё не сделаны.
+- hike1 запланирован: 18.12 20:00 TT+YT (id 471458076). Серии 1–3 в календаре (16/17/18.12 20:00). Рендер при рестарте контейнера умирает — проверять .done/лог. Осталось: серия 4 «Последний рейс» (сценарий), шорты на 24.12+ (запас сейчас до 23.12).
