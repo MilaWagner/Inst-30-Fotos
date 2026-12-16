@@ -77,3 +77,9 @@
 
 ## 16.12 08:00 замена школьного YT
 fire («Лесной пожар», Артём) только YouTube, 16.12 08:00 (id 470282695). Обложка 40_fire. Правило: если тема попадает под 18+, ставить замену, а не оставлять слот пустым. Кредиты ElevenLabs: ~27.3k из 121.4k, шорт ≈ 210, серия 8 мин ≈ 3.5k.
+
+## 16.12 утро: голоса на 23.12 (один дубль, НЕ перегенерировать)
+flood (Влад): flow j0i5hscAPY33xG3J2psj / session n6LRVxbG4QhuRiDyUkM1
+sand (Тимур): flow x6ToVrVFDg6sbuLJPFLE / session AAYhi7WL1wk7LZ4tXBPi
+snake (Олег): flow zrtRNpj6LPXknBsm2Dek / session hC793ujwyEYx6HrLCQex
+Тексты: в ElevenLabs flow (prompt). Слоты 23.12: 09:00 flood, 13:00 sand, 18:00 snake. CTA «Подпишись, завтра новая история».
