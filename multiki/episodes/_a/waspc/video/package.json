@@ -1,0 +1,17 @@
+{
+  "name": "episode",
+  "private": true,
+  "scripts": {
+    "still": "remotion still src/index.ts Episode",
+    "draft": "remotion render src/index.ts Episode ../out/draft.mp4 --scale=0.5",
+    "final": "remotion render src/index.ts Episode ../out/final.mp4 --crf=18"
+  },
+  "dependencies": {
+    "remotion": "4.0.250",
+    "@remotion/cli": "4.0.250",
+    "@remotion/media-utils": "4.0.250",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": { "typescript": "^5.4.0", "@types/react": "^18.3.0" }
+}
