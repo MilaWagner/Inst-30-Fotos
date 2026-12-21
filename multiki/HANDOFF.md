@@ -120,3 +120,4 @@ script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 
 - 19.12 (ночь): 26.12 запланировано (TT+YT): lostf 09:00/09:30, dogx 13:00, waspc 18:00. Проекты lostf/dogx/waspc (gen6.py). Запас до 26.12.
 - 27.12 shorts: tickz 09:00/09:30, jellyz 13:00, wetcold 18:00 (TT+YT scheduled, gen7.py). Запас до 27.12.
 - 28.12 shorts: windtree 09:00/09:30, sprain 13:00, frostx 18:00 (TT+YT scheduled, gen8.py, v7/). Запас до 28.12. 20.12 09:00 слоты опубликованы без ERROR.
+- 29.12 shorts: hogweed 09:00/09:30, smoke 13:00, wire 18:00 (TT+YT scheduled, gen9.py, v8/). Запас до 29.12. 21.12 все слоты опубликованы без ERROR.
