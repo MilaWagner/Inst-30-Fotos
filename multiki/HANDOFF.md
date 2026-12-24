@@ -133,3 +133,8 @@ script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 
 ## 24.12 13:12 Berlin
 - Все 9 роликов (30.12–01.01) запланированы TT+YT, ошибок нет. Запас до 01.01 включительно (≈8 дней).
 - Дальше: 02.01 и далее — нужны новые темы (ещё не использованы: spider bite, power outage cold house, slippery ice path, broken glass).
+
+## 24.12 14:35 Berlin — запас до 06.01.2027
+15 роликов (02–06.01, 3/день, TT 09:00/13:00/18:00 + YT 09:30/13:00/18:00) в Metricool 8110162, все PENDING.
+02.01 spider, blackout, slip; 03.01 glass, snowblind, blister; 04.01 bull, socket, fracture; 05.01 nofuel, bog, altitude; 06.01 drift, tire, tent.
+Нужны темы на 07.01+. Голоса v10 в scratchpad, генератор mk11.py/gen11.py, обложки 75–89.
