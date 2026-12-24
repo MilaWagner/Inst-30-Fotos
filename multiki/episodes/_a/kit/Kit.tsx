@@ -20,16 +20,16 @@ export const Header: React.FC<{ t: string; title: string; sub: string; tone: Ton
   const f = useCurrentFrame();
   const k = Math.min(1, spring({ frame: f, fps: FPS, config: { damping: 14, mass: 0.5 } }));
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 54, textAlign: "center", fontFamily: FONT, color: "#fff" }}>
-      <div style={{ fontSize: 84, fontWeight: 900, letterSpacing: 1, transform: `translateY(${(1 - k) * -24}px)`, opacity: k }}>{t}</div>
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 18, margin: "6px auto 10px", height: 14, width: 460, position: "relative" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: FONT, color: "#fff" }}>
+      <div style={{ display: "none", fontSize: 64, fontWeight: 900, letterSpacing: 1, transform: `translateY(${(1 - k) * -24}px)`, opacity: k }}>{t}</div>
+      <div style={{ display: "none", justifyContent: "center", alignItems: "center", gap: 18, margin: "6px auto 10px", height: 14, width: 460, position: "relative" }}>
         <div style={{ position: "absolute", left: 0, right: 0, height: 2, background: "rgba(255,255,255,0.28)" }} />
         {Array.from({ length: dots }, (_, i) => (
           <div key={i} style={{ width: i === dot ? 14 : 8, height: i === dot ? 14 : 8, borderRadius: 8, background: i === dot ? "#fff" : "rgba(255,255,255,0.55)", position: "relative" }} />
         ))}
       </div>
-      <div style={{ fontSize: 66, fontWeight: 900, color: TONE[tone], textTransform: "uppercase", textShadow: `0 0 28px ${TONE[tone]}66`, opacity: k, transform: `scale(${0.9 + 0.1 * k})` }}>{title}</div>
-      <div style={{ fontSize: 30, color: "rgba(255,255,255,0.62)", marginTop: 2, opacity: k }}>{sub}</div>
+      <div style={{ fontSize: 58, fontWeight: 900, color: TONE[tone], textTransform: "uppercase", textShadow: `0 0 28px ${TONE[tone]}66`, opacity: k, transform: `scale(${0.9 + 0.1 * k})` }}>{title}</div>
+      <div style={{ fontSize: 28, color: "rgba(255,255,255,0.62)", marginTop: 0, opacity: k }}>{sub}</div>
     </div>
   );
 };
