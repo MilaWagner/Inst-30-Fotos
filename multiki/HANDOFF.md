@@ -121,3 +121,11 @@ script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 
 - 27.12 shorts: tickz 09:00/09:30, jellyz 13:00, wetcold 18:00 (TT+YT scheduled, gen7.py). Запас до 27.12.
 - 28.12 shorts: windtree 09:00/09:30, sprain 13:00, frostx 18:00 (TT+YT scheduled, gen8.py, v7/). Запас до 28.12. 20.12 09:00 слоты опубликованы без ERROR.
 - 29.12 shorts: hogweed 09:00/09:30, smoke 13:00, wire 18:00 (TT+YT scheduled, gen9.py, v8/). Запас до 29.12. 21.12 все слоты опубликованы без ERROR.
+
+## 23-24.12 ночь (статус)
+- Готовы, залиты на Drive (anyone-with-link), НЕ запланированы только последние 10 постов:
+  31.12 18:00 panfire (Drive 15W-Y_aExrKfrYxbg1vfoy5Z5p8YXmPVk) TT+YT; 
+  01.01 gasleak 1bYmOk1QDiNFDbjFDw4euhkIidx02835g, elevator 1DHFY8GtTPVooBSQpDqSgQd-O_0U_EweN, burnx 1KlOpUN06LC4wMFs5B1bEpIffLyyH-7g7 (09:00/13:00/18:00, YT 09:30).
+- Запланированы: 30.12 thirst/midge/stuck (TT+YT), 31.12 hail 09:00, cutx 13:00 (TT+YT).
+- createScheduledPost для оставшихся блокируется запросом одобрения без ответа (не отказ). Повторить при следующем цикле.
+- Тексты/теги — по шаблону 30.12 постов. Обложки 66–74, v9/, gen10.py.
