@@ -129,3 +129,7 @@ script multiki/long/hike1/script.txt; part1 flow XiHOLgGn0c8wEzz8nAv5 / session 
 - Запланированы: 30.12 thirst/midge/stuck (TT+YT), 31.12 hail 09:00, cutx 13:00 (TT+YT).
 - createScheduledPost для оставшихся блокируется запросом одобрения без ответа (не отказ). Повторить при следующем цикле.
 - Тексты/теги — по шаблону 30.12 постов. Обложки 66–74, v9/, gen10.py.
+
+## 24.12 13:12 Berlin
+- Все 9 роликов (30.12–01.01) запланированы TT+YT, ошибок нет. Запас до 01.01 включительно (≈8 дней).
+- Дальше: 02.01 и далее — нужны новые темы (ещё не использованы: spider bite, power outage cold house, slippery ice path, broken glass).
